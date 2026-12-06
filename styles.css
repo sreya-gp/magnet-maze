@@ -565,8 +565,8 @@ body {
   position: relative;
   z-index: 1;
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 20px;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 18px;
 }
 
 .pro-level-card {
@@ -1027,6 +1027,16 @@ body {
   border-color: rgba(251, 191, 36, 0.35);
 }
 .score-pill .pill-value { color: var(--gold); }
+
+.timer-pill {
+  min-width: 82px;
+  border-color: rgba(0, 229, 255, 0.35);
+}
+.timer-pill .pill-value { color: var(--neon-blue); }
+.timer-pill.warning { border-color: rgba(251, 191, 36, 0.6); }
+.timer-pill.warning .pill-value { color: var(--gold); }
+.timer-pill.critical { border-color: #fb7185; box-shadow: 0 0 12px rgba(251, 113, 133, 0.3); }
+.timer-pill.critical .pill-value { color: #fda4af; }
 
 .field-meter-wrap {
   width: 100%;

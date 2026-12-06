@@ -83,6 +83,8 @@
       this.elTargetsPill = document.getElementById('hud-targets-pill');
       this.elTargetsValue = document.getElementById('hud-targets-value');
       this.elScoreValue = document.getElementById('hud-score-value');
+      this.elTimerPill = document.getElementById('hud-timer-pill');
+      this.elTimerValue = document.getElementById('hud-timer-value');
       this.elExitPill = document.getElementById('hud-exit-pill');
       this.elExitValue = document.getElementById('hud-exit-value');
       this.elObjectiveText = document.getElementById('objective-text');
@@ -297,7 +299,7 @@
         const cleared = Boolean(stat?.completed);
         const statusClass = !unlocked ? 'locked' : cleared ? 'cleared' : '';
         const stars = cleared ? stat.stars || 1 : 0;
-        const isBoss = lvl.number === 3;
+        const isBoss = lvl.number >= 4;
 
         const bestTime = cleared ? this.formatTime(stat.bestTimeMs) : '--:--';
         const bestScore = cleared ? (stat.bestScore || stat.score).toLocaleString() : '0';
@@ -1025,16 +1027,24 @@
 
     updateTimerUI() {
       this.elSidebarTimer.classList.remove('warning', 'critical');
+      this.elTimerPill.classList.remove('warning', 'critical');
+
       if (this.level.timeLimitMs) {
         const remaining = Math.max(0, this.level.timeLimitMs - this.elapsedMs);
-        this.elSidebarTimer.textContent = `⏱ ${this.formatTime(remaining)}`;
+        const formatted = this.formatTime(remaining);
+        this.elSidebarTimer.textContent = `⏱ ${formatted}`;
+        this.elTimerValue.textContent = formatted;
         if (remaining <= 15000) {
           this.elSidebarTimer.classList.add('critical');
+          this.elTimerPill.classList.add('critical');
         } else if (remaining <= 35000) {
           this.elSidebarTimer.classList.add('warning');
+          this.elTimerPill.classList.add('warning');
         }
       } else {
-        this.elSidebarTimer.textContent = this.formatTime(this.elapsedMs);
+        const formatted = this.formatTime(this.elapsedMs);
+        this.elSidebarTimer.textContent = formatted;
+        this.elTimerValue.textContent = formatted;
       }
     }
 
@@ -1537,7 +1547,7 @@
       this.isLevelCompleteModalOpen = true;
       this.keys.clear();
 
-      const isFinalBoss = this.level.number === 3;
+      const isFinalBoss = this.currentLevelIndex >= LEVELS.length - 1;
       const levelScore = this.save.computeLevelScore(
         this.level.number,
         this.elapsedMs,
@@ -1547,7 +1557,7 @@
 
       if (isFinalBoss) {
         const summary = this.save.getSummary();
-        this.elCompleteBadge.textContent = 'FINAL BOSS CLEARED · ALL SYSTEMS ONLINE';
+        this.elCompleteBadge.textContent = 'ALL 5 SECTORS CLEARED · GRAND VICTORY';
         this.elCompleteTitle.textContent = 'MAGNET MAZE COMPLETED!';
         this.elCompleteStars.innerHTML = this.renderStarsMarkup(levelStars);
         this.elCompleteSubtitle.textContent = `Campaign Complete! Earned ${summary.totalStars} / ${summary.maxStars} Stars.`;
@@ -1574,13 +1584,13 @@
 
         this.elStatTimeLabel.textContent = 'TOTAL TIME';
         this.elStatTime.textContent = this.formatTime(totalMs);
-        this.elStatSwitchesLabel.textContent = 'L3 ACTIVATIONS';
+        this.elStatSwitchesLabel.textContent = `L${this.level.number} ACTIVATIONS`;
         this.elStatSwitches.textContent = String(this.powerActivations);
         this.elStatScoreLabel.textContent = 'TOTAL SCORE';
         this.elStatScore.textContent = totalScore.toLocaleString();
 
         this.btnNextLevel.textContent = 'Play Again';
-        this.btnReplayLevel.textContent = 'Replay L3';
+        this.btnReplayLevel.textContent = `Replay L${this.level.number}`;
       } else {
         this.elLevelsSummary.classList.add('hidden');
         this.elCompleteBadge.textContent =
@@ -1590,8 +1600,8 @@
         this.elCompleteTitle.textContent = `Level ${this.level.number} Complete!`;
         this.elCompleteStars.innerHTML = this.renderStarsMarkup(levelStars);
         this.elCompleteSubtitle.textContent =
-          this.level.number === 2
-            ? 'All three metal blocks locked into their target zones and the exit gate opened.'
+          this.blocks.length > 1
+            ? `All ${this.blocks.length} metal blocks locked into their target zones and the exit gate opened.`
             : 'The metal block locked into the target zone and unlocked the maze exit.';
 
         const nextLvl = LEVELS[this.currentLevelIndex + 1];

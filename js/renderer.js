@@ -202,6 +202,26 @@
         ctx.fillStyle = 'rgba(56, 189, 248, 0.55)';
         ctx.fillText('NARROW CORRIDOR', 366, 98);
         ctx.restore();
+      } else if (state.level.number === 4) {
+        ctx.save();
+        ctx.fillStyle = 'rgba(0, 229, 255, 0.035)';
+        ctx.fillRect(878, 26, 294, 270);
+        ctx.font = '600 10px Consolas, monospace';
+        ctx.fillStyle = 'rgba(56, 189, 248, 0.58)';
+        ctx.fillText('REACTOR VAULT', 895, 48);
+        ctx.fillStyle = 'rgba(192, 132, 252, 0.58)';
+        ctx.fillText('SHIFTING SECTOR', 445, 382);
+        ctx.restore();
+      } else if (state.level.number === 5) {
+        ctx.save();
+        ctx.fillStyle = 'rgba(168, 85, 247, 0.04)';
+        ctx.fillRect(26, 282, 192, 236);
+        ctx.font = '600 10px Consolas, monospace';
+        ctx.fillStyle = 'rgba(192, 132, 252, 0.62)';
+        ctx.fillText('WEST BAY', 42, 304);
+        ctx.fillStyle = 'rgba(251, 146, 60, 0.62)';
+        ctx.fillText('OMEGA CORE', 562, 386);
+        ctx.restore();
       }
     }
 
@@ -823,11 +843,15 @@
 
       if (state.level.requireExitEntry) {
         if (state.finalVictoryTriggered) {
-          titleText = 'MAGNET MAZE COMPLETED!';
-          subText = 'ALL MAGNETIC SYSTEMS HARMONIZED';
+          titleText =
+            state.level.number >= 5 ? 'MAGNET MAZE COMPLETED!' : `LEVEL ${state.level.number} CLEARED!`;
+          subText =
+            state.level.number >= 5
+              ? 'ALL 5 MAGNETIC SECTORS HARMONIZED'
+              : `NEXT SECTOR UNLOCKED · LEVEL ${state.level.number + 1}`;
         } else {
-          titleText = 'FINAL EXIT GATE OPEN!';
-          subText = 'GUIDE YOUR MAGNET TO THE TOP-RIGHT EXIT';
+          titleText = 'EXIT GATE OPEN!';
+          subText = 'GUIDE YOUR MAGNET INTO THE GREEN EXIT GATE';
         }
       }
 

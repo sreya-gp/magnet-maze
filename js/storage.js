@@ -103,7 +103,9 @@
       let rank = 'INITIATE';
       if (cleared === 1) rank = 'OPERATOR';
       else if (cleared === 2) rank = 'FIELD ENGINEER';
-      else if (cleared >= 3) rank = totalStars >= 8 ? 'GRAND MASTERMIND' : 'MASTERMIND';
+      else if (cleared === 3) rank = 'POLARITY SPECIALIST';
+      else if (cleared === 4) rank = 'SENIOR ARCHITECT';
+      else if (cleared >= 5) rank = totalStars >= 13 ? 'OMEGA MASTERMIND' : 'GRAND MASTERMIND';
 
       return {
         cleared,
