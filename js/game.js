@@ -124,6 +124,12 @@
       this.btnPauseLevels = document.getElementById('btn-pause-levels');
       this.btnPauseHome = document.getElementById('btn-pause-home');
 
+      this.overlayLose = document.getElementById('overlay-lose');
+      this.elLoseSubtitle = document.getElementById('lose-subtitle');
+      this.btnLoseRetry = document.getElementById('btn-lose-retry');
+      this.btnLoseLevels = document.getElementById('btn-lose-levels');
+      this.btnLoseHome = document.getElementById('btn-lose-home');
+
       this.overlayComplete = document.getElementById('overlay-complete');
       this.elCompleteBadge = document.getElementById('complete-badge');
       this.elCompleteTitle = document.getElementById('complete-title');
@@ -168,6 +174,7 @@
       this.wrongTargetBlockId = null;
 
       this.isPaused = false;
+      this.isLevelLost = false;
       this.isLevelCompleteModalOpen = false;
       this.targetCompleted = false;
       this.exitUnlocked = false;
@@ -537,6 +544,20 @@
         this.navigateTo('home');
       });
 
+      // Lose overlay buttons
+      this.btnLoseRetry.addEventListener('click', () => {
+        this.sound.playUiClick();
+        this.loadLevel(this.currentLevelIndex);
+      });
+      this.btnLoseLevels.addEventListener('click', () => {
+        this.sound.playUiClick();
+        this.navigateTo('levels');
+      });
+      this.btnLoseHome.addEventListener('click', () => {
+        this.sound.playUiClick();
+        this.navigateTo('home');
+      });
+
       // Complete overlay buttons
       this.btnNextLevel.addEventListener('click', () => {
         this.sound.playUiClick();
@@ -613,7 +634,7 @@
     }
 
     isSimulationFrozen() {
-      return this.activeScreen !== 'game' || this.isPaused;
+      return this.activeScreen !== 'game' || this.isPaused || this.isLevelLost;
     }
 
     handleKeyDown(e) {
@@ -843,6 +864,7 @@
       this.wrongTargetBlockId = null;
 
       this.isPaused = false;
+      this.isLevelLost = false;
       this.isLevelCompleteModalOpen = false;
       this.targetCompleted = false;
       this.exitUnlocked = false;
@@ -865,6 +887,7 @@
       this.tutorialBanner.classList.remove('hidden');
 
       this.overlayPause.classList.add('hidden');
+      this.overlayLose.classList.add('hidden');
       this.overlayComplete.classList.add('hidden');
       this.btnPause.classList.remove('is-active');
       this.btnPause.setAttribute('aria-pressed', 'false');
@@ -910,7 +933,7 @@
     }
 
     togglePause() {
-      if (this.activeScreen !== 'game' || this.isLevelCompleteModalOpen) return;
+      if (this.activeScreen !== 'game' || this.isLevelCompleteModalOpen || this.isLevelLost) return;
       this.setPaused(!this.isPaused);
     }
 
@@ -1001,7 +1024,33 @@
     }
 
     updateTimerUI() {
-      this.elSidebarTimer.textContent = this.formatTime(this.elapsedMs);
+      this.elSidebarTimer.classList.remove('warning', 'critical');
+      if (this.level.timeLimitMs) {
+        const remaining = Math.max(0, this.level.timeLimitMs - this.elapsedMs);
+        this.elSidebarTimer.textContent = `⏱ ${this.formatTime(remaining)}`;
+        if (remaining <= 15000) {
+          this.elSidebarTimer.classList.add('critical');
+        } else if (remaining <= 35000) {
+          this.elSidebarTimer.classList.add('warning');
+        }
+      } else {
+        this.elSidebarTimer.textContent = this.formatTime(this.elapsedMs);
+      }
+    }
+
+    triggerLevelLost() {
+      if (this.isLevelLost || this.targetCompleted) return;
+      this.isLevelLost = true;
+      this.keys.clear();
+      this.magneticMode = 'off';
+      this.currentFieldStrength = 0;
+      this.updateModeUI();
+      this.updateFieldMeterUI(0);
+      this.sound.playEnergyDepleted();
+
+      const done = this.blocks.filter((b) => b.locked).length;
+      this.elLoseSubtitle.textContent = `Time ran out with ${done} / ${this.blocks.length} targets secured. Try again!`;
+      this.overlayLose.classList.remove('hidden');
     }
 
     formatTime(ms) {
@@ -1103,6 +1152,10 @@
         this.updateTimerUI();
         if (Math.floor(this.elapsedMs / 1000) !== prevSec) {
           this.updateScoreUI();
+        }
+        if (this.level.timeLimitMs && this.elapsedMs >= this.level.timeLimitMs) {
+          this.triggerLevelLost();
+          return;
         }
       }
 
