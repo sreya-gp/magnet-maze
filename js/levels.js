@@ -233,80 +233,73 @@
       difficulty: 'Advanced',
       threeStarScore: 4050,
       twoStarScore: 3750,
-      cardDesc: '3+ Blocks · Narrow Corridors · Rotating & Moving Obstacles · Switches',
+      cardDesc: '3 Blocks · Narrow Corridors · Interconnected Paths · Corners & Dead Ends',
       width: 1200,
       height: 800,
       playerRadius: 21,
       blockSize: 42,
-      heavyBlockSize: 50,
       magneticSettings: {
         maxRange: 540,
         hasEnergyMeter: true,
-        energyDrain: 10.5,
+        energyDrain: 10.0,
         energyRegen: 17.5
       },
       completionConditions: {
-        requiredTargets: 4,
-        requireAllSwitches: true,
+        requiredTargets: 3,
+        requireAllSwitches: false,
         requireExitEntry: true,
         timeLimitMs: null
       },
       floorLabels: [
-        { x: 42, y: 570, text: 'HEAVY FOUNDRY', box: { x: 26, y: 548, w: 206, h: 226 }, fill: 'rgba(249, 115, 22, 0.045)' },
-        { x: 366, y: 98, text: 'NARROW CORRIDOR' }
+        { x: 400, y: 124, text: 'NORTH CORRIDOR' },
+        { x: 482, y: 674, text: 'SOUTH CORRIDOR' },
+        { x: 965, y: 582, text: 'CORNER ENTRY' }
       ],
       bannerTag: 'LEVEL 3 · MAGNETIC CORRIDORS',
       bannerHtml:
-        'Trigger switches (<strong style="color:#00e5ff">SW-A</strong>, <strong style="color:#c084fc">SW-B</strong>), seat all blocks into their targets, then drive into the <strong>Exit Gate</strong>!',
+        'Navigate narrow corridors, fixed barriers, and tricky corners to deliver <strong style="color:#00e5ff">Fe-1</strong>, <strong style="color:#fbbf24">Fe-2</strong>, and <strong style="color:#c084fc">Fe-3</strong> into Targets 1–3!',
       tipTitle: 'Corridor Strategy',
       tipCopy:
-        'Use narrow corridors and switches carefully to clear barriers and gates before guiding your magnet to the exit.',
+        'Use interconnected central lanes to line up clean attraction pulls and repulsion launches through narrow slots and around dead-end spurs.',
       objective:
-        'Activate Magnetic Switches, place all metal blocks into their Target Zones, and guide your magnet into the Exit Gate.',
+        'Deliver all three metal blocks through the interconnected corridor maze into Targets 1–3, then enter the Exit Gate.',
       playerSpawn: { x: 105, y: 400 },
       blocks: [
-        { id: 1, x: 105, y: 124, label: 'Fe-1', color: '#00e5ff' },
-        { id: 2, x: 215, y: 124, label: 'Fe-2', color: '#fbbf24' },
-        { id: 3, x: 640, y: 455, label: 'Fe-3', color: '#c084fc' },
-        { id: 4, x: 115, y: 655, label: 'HEAVY', color: '#f97316', heavy: true }
+        { id: 1, x: 100, y: 115, label: 'Fe-1', color: '#00e5ff', mark: 'diamond' },
+        { id: 2, x: 105, y: 685, label: 'Fe-2', color: '#fbbf24', mark: 'ring' },
+        { id: 3, x: 645, y: 400, label: 'Fe-3', color: '#c084fc' }
       ],
       targetZones: [
-        { id: 1, x: 965, y: 120, size: 76, label: 'TARGET 1', color: '#00e5ff' },
-        { id: 2, x: 675, y: 685, size: 76, label: 'TARGET 2', color: '#fbbf24' },
-        { id: 3, x: 1085, y: 665, size: 76, label: 'TARGET 3', color: '#c084fc' },
-        { id: 4, x: 965, y: 385, size: 84, label: 'TARGET 4', color: '#f97316' }
+        { id: 1, x: 1085, y: 115, size: 76, label: 'TARGET 1', color: '#00e5ff', mark: 'diamond' },
+        { id: 2, x: 1085, y: 395, size: 76, label: 'TARGET 2', color: '#fbbf24', mark: 'ring' },
+        { id: 3, x: 1085, y: 675, size: 76, label: 'TARGET 3', color: '#c084fc' }
       ],
-      exitGate: { x: 1095, y: 24, w: 128, h: 16, side: 'top' },
-      switches: [
-        { id: 'A', x: 420, y: 124, radius: 24, label: 'SW-A', color: '#00e5ff', linkX: 878, linkY: 654 },
-        { id: 'B', x: 540, y: 560, radius: 24, label: 'SW-B', color: '#c084fc', linkX: 936, linkY: 235 }
-      ],
-      lockedGates: [
-        { id: 'gateB', switchId: 'B', x: 936, y: 235, w: 112, h: 24, label: 'GATE B' }
-      ],
-      magneticBarriers: [
-        { id: 'barrierA', switchId: 'A', x: 878, y: 654, w: 20, h: 244, label: 'BARRIER A' }
-      ],
-      movingObstacles: [
-        { x: 770, y: 185, w: 24, h: 88, axis: 'y', min: 115, max: 265, speed: 1.75, color: 'blue', kind: 'wall' },
-        { x: 375, y: 435, w: 88, h: 24, axis: 'x', min: 295, max: 455, speed: 1.65, color: 'purple', kind: 'obstacle' }
-      ],
-      rotatingObstacles: [
-        { x: 640, y: 300, length: 112, thickness: 18, speed: 0.024, color: 'purple' },
-        { x: 385, y: 655, length: 100, thickness: 18, speed: -0.026, color: 'blue' }
-      ],
+      exitGate: { x: 800, y: 24, w: 130, h: 16, side: 'top' },
       walls: [
         ...buildOuterWalls(1200, 800),
-        { x: 139, y: 248, w: 232, h: 26, color: 'purple' },
-        { x: 420, y: 54, w: 160, h: 60, color: 'blue' },
-        { x: 420, y: 176, w: 160, h: 24, color: 'blue' },
-        { x: 129, y: 533, w: 212, h: 26, color: 'purple' },
-        { x: 540, y: 690, w: 26, h: 172, color: 'blue' },
-        { x: 868, y: 129, w: 24, h: 212, color: 'purple' },
-        { x: 1084, y: 235, w: 184, h: 24, color: 'purple' },
-        { x: 1022, y: 519, w: 308, h: 26, color: 'blue' },
-        { x: 1105, y: 385, w: 46, h: 46, color: 'purple', isObstacle: true },
-        { x: 970, y: 635, w: 46, h: 46, color: 'blue', isObstacle: true }
+        // Upper-left bay & dead-end spur
+        { x: 145, y: 220, w: 242, h: 24, color: 'purple' },
+        { x: 180, y: 120, w: 24, h: 110, color: 'blue' },
+        // Lower-left bay & dead-end spur
+        { x: 145, y: 580, w: 242, h: 24, color: 'blue' },
+        { x: 266, y: 690, w: 24, h: 110, color: 'purple' },
+        // North narrow corridor (72px tall at y: 84..156)
+        { x: 465, y: 54, w: 200, h: 60, color: 'blue' },
+        { x: 465, y: 168, w: 200, h: 24, color: 'blue' },
+        // South narrow corridor (72px tall at y: 634..706)
+        { x: 545, y: 622, w: 190, h: 24, color: 'purple' },
+        { x: 545, y: 741, w: 190, h: 70, color: 'purple' },
+        // Interconnected central dividers
+        { x: 375, y: 400, w: 24, h: 220, color: 'purple' },
+        { x: 645, y: 315, w: 160, h: 24, color: 'blue' },
+        { x: 645, y: 485, w: 160, h: 24, color: 'purple' },
+        // Right target dividers & corner obstacles
+        { x: 1010, y: 260, w: 332, h: 24, color: 'purple' },
+        { x: 1010, y: 530, w: 332, h: 24, color: 'blue' },
+        { x: 965, y: 135, w: 46, h: 46, color: 'blue', isObstacle: true },
+        { x: 955, y: 395, w: 46, h: 46, color: 'purple', isObstacle: true },
+        // Corner trap spur before Target 3 (72px gap above at y: 542..614)
+        { x: 950, y: 695, w: 24, h: 162, color: 'purple' }
       ]
     }),
 
