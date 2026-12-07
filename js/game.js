@@ -893,6 +893,9 @@
       this.targetCompleted = false;
       this.exitUnlocked = false;
       this.finalVictoryTriggered = false;
+      this.tutorialStage = 0;
+      this.hasUsedAttract = false;
+      this.hasUsedRepel = false;
       this.elapsedMs = 0;
       this.powerActivations = 0;
       this.particles = [];
@@ -943,7 +946,11 @@
 
       if (this.magneticMode !== mode) {
         this.magneticMode = mode;
-        if (mode === 'attract' || mode === 'repel') {
+        if (mode === 'attract') {
+          this.hasUsedAttract = true;
+          this.powerActivations += 1;
+        } else if (mode === 'repel') {
+          this.hasUsedRepel = true;
           this.powerActivations += 1;
         }
         if (autoDepleted) {
@@ -953,6 +960,7 @@
         }
         this.updateModeUI();
         this.updateScoreUI();
+        this.updateInteractiveTutorial();
       }
     }
 
@@ -1347,8 +1355,43 @@
       this.checkTargetZones(dt);
       this.checkExitPortalEntry();
 
+      if (this.level.interactiveTutorial) {
+        this.updateInteractiveTutorial();
+      }
       if (this.level.number === 1 && !this.targetCompleted) {
         this.renderChecklistUI();
+      }
+    }
+
+    updateInteractiveTutorial() {
+      if (!this.level.interactiveTutorial) return;
+      const blk = this.blocks[0];
+      const outOfBay = blk && (blk.body.position.x > 245 || blk.body.position.y > 250);
+
+      let nextStage = 1;
+      if (this.targetCompleted) nextStage = 4;
+      else if (outOfBay) nextStage = 3;
+      else if (this.hasUsedAttract) nextStage = 2;
+
+      if (nextStage === this.tutorialStage) return;
+      this.tutorialStage = nextStage;
+
+      if (nextStage === 1) {
+        this.elBannerTag.textContent = 'INTERACTIVE TUTORIAL · STEP 1 / 4';
+        this.elBannerCopy.innerHTML =
+          'Move near the upper-left bay and press <kbd class="kbd-attract">A</kbd> for <strong style="color:#00e5ff">BLUE Attraction</strong>.';
+      } else if (nextStage === 2) {
+        this.elBannerTag.textContent = 'INTERACTIVE TUTORIAL · STEP 2 / 4';
+        this.elBannerCopy.innerHTML =
+          'Great! Pull the glowing <strong>Fe</strong> block right out of the bay into the central hall.';
+      } else if (nextStage === 3) {
+        this.elBannerTag.textContent = 'INTERACTIVE TUTORIAL · STEP 3 / 4';
+        this.elBannerCopy.innerHTML =
+          'Line up left of the block at the <strong>Narrow Passage</strong> and press <kbd class="kbd-repel">R</kbd> (<strong style="color:#fb7185">RED Repulsion</strong>) to push it into Target!';
+      } else if (nextStage === 4) {
+        this.elBannerTag.textContent = 'INTERACTIVE TUTORIAL · STEP 4 / 4';
+        this.elBannerCopy.innerHTML =
+          '<strong>Target Activated!</strong> Exit unlocked — drive into the green <strong>Exit Gate</strong> above!';
       }
     }
 

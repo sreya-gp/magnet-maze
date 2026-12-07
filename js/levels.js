@@ -93,9 +93,10 @@
       title: 'MAGNET MAZE',
       subtitle: 'Level 1: Magnetic Basics',
       difficulty: 'Beginner',
+      interactiveTutorial: true,
       threeStarScore: 1850,
       twoStarScore: 1550,
-      cardDesc: '1 Metal Block · 1 Target Zone · Gentle Energy · Beginner Tutorial',
+      cardDesc: '1 Metal Block · Narrow Passage · Interactive Attraction/Repulsion Tutorial',
       width: 900,
       height: 600,
       playerRadius: 22,
@@ -113,31 +114,41 @@
         timeLimitMs: null
       },
       floorLabels: [
-        { x: 40, y: 46, text: 'MAGNETIC BAY', box: { x: 26, y: 26, w: 184, h: 174 }, fill: 'rgba(0, 229, 255, 0.04)' }
+        { x: 40, y: 46, text: 'MAGNETIC BAY', box: { x: 26, y: 26, w: 196, h: 174 }, fill: 'rgba(0, 229, 255, 0.04)' },
+        { x: 528, y: 458, text: 'NARROW PASSAGE' }
       ],
-      bannerTag: 'QUICK TUTORIAL · LEVEL 1',
+      bannerTag: 'INTERACTIVE TUTORIAL · STEP 1 / 4',
       bannerHtml:
-        'Pull the metal block out of its starting bay using <kbd class="kbd-attract">A</kbd> <strong>Attract</strong>, steer it through the maze, and push it into the <strong>Target Zone</strong> with <kbd class="kbd-repel">R</kbd> <strong>Repel</strong>!',
+        'Move up toward the bay and press <kbd class="kbd-attract">A</kbd> to activate <strong>BLUE Attraction</strong>.',
       tipTitle: 'Physics Tip',
       tipCopy:
-        'Magnetic force increases as your device gets closer to the metal block. Walls block both your magnet and the metal cube.',
+        'Blue Attraction (A) pulls metal blocks toward you. Red Repulsion (R) pushes them away — ideal for launching through the Narrow Passage.',
       objective:
-        'Pull the metal block from its starting bay using Attraction (A), guide it through the maze, and push it into the Target Zone using Repulsion (R).',
-      playerSpawn: { x: 115, y: 495 },
+        'Use Attraction (A) to pull the metal block from its bay, then use Repulsion (R) to push it through the Narrow Passage into the Target Zone.',
+      playerSpawn: { x: 115, y: 465 },
       blocks: [
-        { id: 1, x: 86, y: 112, label: 'Fe', color: '#00e5ff' }
+        { id: 1, x: 96, y: 120, label: 'Fe', color: '#00e5ff' }
       ],
       targetZones: [
-        { id: 1, x: 785, y: 472, size: 78, label: 'TARGET ZONE', color: '#00e5ff' }
+        { id: 1, x: 780, y: 454, size: 78, label: 'TARGET ZONE', color: '#00e5ff' }
       ],
       exitGate: { x: 760, y: 24, w: 126, h: 16, side: 'top' },
       walls: [
         ...buildOuterWalls(900, 600),
-        { x: 118, y: 215, w: 188, h: 26, color: 'purple' },
-        { x: 425, y: 150, w: 28, h: 252, color: 'blue' },
-        { x: 410, y: 420, w: 260, h: 28, color: 'purple' },
-        { x: 760, y: 356, w: 232, h: 26, color: 'blue' },
-        { x: 645, y: 175, w: 48, h: 48, color: 'purple', isObstacle: true }
+        // Starting bay shelf
+        { x: 128, y: 215, w: 208, h: 26, color: 'purple' },
+        // Upper central divider
+        { x: 380, y: 165, w: 26, h: 282, color: 'blue' },
+        // Target chamber ceiling
+        { x: 758, y: 325, w: 236, h: 26, color: 'blue' },
+        // Narrow passage walls (74px tall at y: 417..491)
+        { x: 580, y: 405, w: 140, h: 24, color: 'purple' },
+        { x: 580, y: 503, w: 140, h: 24, color: 'purple' },
+        // Seal above & below narrow passage so player cannot bypass
+        { x: 640, y: 365, w: 24, h: 56, color: 'blue' },
+        { x: 640, y: 545, w: 24, h: 62, color: 'blue' },
+        // Upper-right obstacle node
+        { x: 615, y: 165, w: 46, h: 46, color: 'purple', isObstacle: true }
       ]
     }),
 
