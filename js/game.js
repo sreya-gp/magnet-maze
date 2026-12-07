@@ -2,7 +2,8 @@
   'use strict';
 
   const { Engine, World, Bodies, Body, Events } = global.Matter;
-  const { LEVELS, SoundManager, SaveManager, MazeRenderer, AmbientBackground } = global.MagnetMaze;
+  const { LEVELS, LEVEL_REGISTRY, SoundManager, SaveManager, MazeRenderer, AmbientBackground } =
+    global.MagnetMaze;
 
   const FIXED_DT = 1000 / 60;
   const PLAYER_SPEED = 4.25;
@@ -294,20 +295,23 @@
       this.elLevelsTotalStars.textContent = `★ ${summary.totalStars} / ${summary.maxStars}`;
 
       this.elLevelCardsGrid.innerHTML = LEVELS.map((lvl, idx) => {
-        const unlocked = lvl.number <= this.save.data.unlockedLevel;
+        const unlocked = lvl.number <= this.save.data.unlockedLevel && lvl.implemented !== false;
         const stat = this.save.data.levelStats[lvl.number];
         const cleared = Boolean(stat?.completed);
         const statusClass = !unlocked ? 'locked' : cleared ? 'cleared' : '';
         const stars = cleared ? stat.stars || 1 : 0;
-        const isBoss = lvl.number >= 4;
+        const isBoss = lvl.number >= 6;
 
         const bestTime = cleared ? this.formatTime(stat.bestTimeMs) : '--:--';
         const bestScore = cleared ? (stat.bestScore || stat.score).toLocaleString() : '0';
-        const btnLabel = !unlocked
-          ? `LOCKED · BEAT LEVEL ${lvl.number - 1} 🔒`
-          : cleared
-            ? 'PLAY AGAIN →'
-            : 'PLAY LEVEL →';
+        const btnLabel =
+          lvl.implemented === false
+            ? 'IN DEVELOPMENT 🔒'
+            : !unlocked
+              ? `LOCKED · BEAT LEVEL ${lvl.number - 1} 🔒`
+              : cleared
+                ? 'PLAY AGAIN →'
+                : 'PLAY LEVEL →';
 
         return `<article class="pro-level-card ${statusClass}">
           <div>
@@ -568,10 +572,11 @@
           return;
         }
         const nextIndex = this.currentLevelIndex + 1;
-        if (nextIndex + 1 <= this.save.data.unlockedLevel) {
+        const nextLvl = LEVELS[nextIndex];
+        if (nextLvl && nextLvl.implemented !== false && nextIndex + 1 <= this.save.data.unlockedLevel) {
           this.loadLevel(nextIndex);
         } else {
-          this.loadLevel(0);
+          this.resetCurrentLevel();
         }
       });
 
@@ -686,14 +691,31 @@
       this.keys.delete(e.code);
     }
 
+    loadLevelById(id) {
+      const idx = LEVELS.findIndex((lvl) => lvl.id === id);
+      if (idx >= 0) {
+        this.loadLevel(idx);
+        return true;
+      }
+      return false;
+    }
+
+    resetCurrentLevel() {
+      this.loadLevel(this.currentLevelIndex);
+    }
+
     loadLevel(index) {
       if (this.completeDelayTimer) {
         clearTimeout(this.completeDelayTimer);
         this.completeDelayTimer = null;
       }
 
-      this.currentLevelIndex = index;
-      this.level = LEVELS[index];
+      const safeIndex = Math.max(0, Math.min(LEVELS.length - 1, index));
+      this.currentLevelIndex = safeIndex;
+      this.level = LEVELS[safeIndex];
+      if (LEVEL_REGISTRY && !LEVEL_REGISTRY.validateLevelConfig(this.level)) {
+        throw new Error(`Invalid level configuration at index ${safeIndex}`);
+      }
       this.renderer.configure(this.level.width, this.level.height);
 
       this.engine = Engine.create({
@@ -1554,10 +1576,12 @@
         this.powerActivations
       );
       const levelStars = this.save.computeStars(this.level.number, levelScore);
+      const nextLvl = LEVELS[this.currentLevelIndex + 1];
+      const nextReady = nextLvl && nextLvl.implemented !== false;
 
       if (isFinalBoss) {
         const summary = this.save.getSummary();
-        this.elCompleteBadge.textContent = 'ALL 5 SECTORS CLEARED · GRAND VICTORY';
+        this.elCompleteBadge.textContent = `ALL ${LEVELS.length} SECTORS CLEARED · GRAND VICTORY`;
         this.elCompleteTitle.textContent = 'MAGNET MAZE COMPLETED!';
         this.elCompleteStars.innerHTML = this.renderStarsMarkup(levelStars);
         this.elCompleteSubtitle.textContent = `Campaign Complete! Earned ${summary.totalStars} / ${summary.maxStars} Stars.`;
@@ -1605,7 +1629,12 @@
             : 'The metal block locked into the target zone and unlocked the maze exit.';
 
         const nextLvl = LEVELS[this.currentLevelIndex + 1];
-        this.elUnlockCallout.textContent = nextLvl ? `★ ${nextLvl.subtitle.toUpperCase()} UNLOCKED` : '';
+        const canAdvance = nextLvl && nextLvl.implemented !== false;
+        this.elUnlockCallout.textContent = canAdvance
+          ? `★ ${nextLvl.subtitle.toUpperCase()} UNLOCKED`
+          : nextLvl
+            ? `★ ${nextLvl.subtitle.toUpperCase()} REGISTERED (NEXT PHASE)`
+            : '';
         this.elUnlockCallout.classList.toggle('hidden', !nextLvl);
 
         this.elStatTimeLabel.textContent = 'TIME';
@@ -1615,7 +1644,7 @@
         this.elStatScoreLabel.textContent = 'LEVEL SCORE';
         this.elStatScore.textContent = levelScore.toLocaleString();
 
-        this.btnNextLevel.textContent = 'Next Level →';
+        this.btnNextLevel.textContent = canAdvance ? 'Next Level →' : 'Replay';
         this.btnReplayLevel.textContent = 'Replay';
       }
 

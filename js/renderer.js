@@ -174,53 +174,17 @@
         }
       }
 
-      if (state.level.number === 1) {
+      if (Array.isArray(state.level.floorLabels)) {
         ctx.save();
-        ctx.fillStyle = 'rgba(0, 229, 255, 0.04)';
-        ctx.fillRect(26, 26, 184, 174);
         ctx.font = '600 10px Consolas, monospace';
-        ctx.fillStyle = 'rgba(148, 163, 184, 0.55)';
-        ctx.fillText('MAGNETIC BAY', 40, 46);
-        ctx.restore();
-      } else if (state.level.number === 2) {
-        ctx.save();
-        ctx.fillStyle = 'rgba(168, 85, 247, 0.045)';
-        ctx.fillRect(755, 26, 268, 220);
-        ctx.font = '600 10px Consolas, monospace';
-        ctx.fillStyle = 'rgba(192, 132, 252, 0.6)';
-        ctx.fillText('CONTAINMENT VAULT', 775, 46);
-        ctx.fillStyle = 'rgba(56, 189, 248, 0.55)';
-        ctx.fillText('NARROW PASSAGE', 506, 345);
-        ctx.restore();
-      } else if (state.level.number === 3) {
-        ctx.save();
-        ctx.fillStyle = 'rgba(249, 115, 22, 0.045)';
-        ctx.fillRect(26, 548, 206, 226);
-        ctx.font = '600 10px Consolas, monospace';
-        ctx.fillStyle = 'rgba(251, 146, 60, 0.65)';
-        ctx.fillText('HEAVY FOUNDRY', 42, 570);
-        ctx.fillStyle = 'rgba(56, 189, 248, 0.55)';
-        ctx.fillText('NARROW CORRIDOR', 366, 98);
-        ctx.restore();
-      } else if (state.level.number === 4) {
-        ctx.save();
-        ctx.fillStyle = 'rgba(0, 229, 255, 0.035)';
-        ctx.fillRect(878, 26, 294, 270);
-        ctx.font = '600 10px Consolas, monospace';
-        ctx.fillStyle = 'rgba(56, 189, 248, 0.58)';
-        ctx.fillText('REACTOR VAULT', 895, 48);
-        ctx.fillStyle = 'rgba(192, 132, 252, 0.58)';
-        ctx.fillText('SHIFTING SECTOR', 445, 382);
-        ctx.restore();
-      } else if (state.level.number === 5) {
-        ctx.save();
-        ctx.fillStyle = 'rgba(168, 85, 247, 0.04)';
-        ctx.fillRect(26, 282, 192, 236);
-        ctx.font = '600 10px Consolas, monospace';
-        ctx.fillStyle = 'rgba(192, 132, 252, 0.62)';
-        ctx.fillText('WEST BAY', 42, 304);
-        ctx.fillStyle = 'rgba(251, 146, 60, 0.62)';
-        ctx.fillText('OMEGA CORE', 562, 386);
+        for (const fl of state.level.floorLabels) {
+          if (fl.box) {
+            ctx.fillStyle = fl.fill || 'rgba(0, 229, 255, 0.04)';
+            ctx.fillRect(fl.box.x, fl.box.y, fl.box.w, fl.box.h);
+          }
+          ctx.fillStyle = fl.color || 'rgba(148, 163, 184, 0.58)';
+          ctx.fillText(fl.text, fl.x, fl.y);
+        }
         ctx.restore();
       }
     }
@@ -842,13 +806,12 @@
       let subText = `EXIT GATE OPEN · LEVEL ${state.level.number + 1} UNLOCKED`;
 
       if (state.level.requireExitEntry) {
+        const isLast = state.level.number >= 7;
         if (state.finalVictoryTriggered) {
-          titleText =
-            state.level.number >= 5 ? 'MAGNET MAZE COMPLETED!' : `LEVEL ${state.level.number} CLEARED!`;
-          subText =
-            state.level.number >= 5
-              ? 'ALL 5 MAGNETIC SECTORS HARMONIZED'
-              : `NEXT SECTOR UNLOCKED · LEVEL ${state.level.number + 1}`;
+          titleText = isLast ? 'MAGNET MAZE COMPLETED!' : `LEVEL ${state.level.number} CLEARED!`;
+          subText = isLast
+            ? 'ALL 7 MAGNETIC SECTORS HARMONIZED'
+            : `NEXT SECTOR UNLOCKED · LEVEL ${state.level.number + 1}`;
         } else {
           titleText = 'EXIT GATE OPEN!';
           subText = 'GUIDE YOUR MAGNET INTO THE GREEN EXIT GATE';
