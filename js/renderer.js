@@ -516,6 +516,24 @@
         ctx.fillStyle = isLocked ? COLORS.greenBright : activeColor;
         ctx.fillText(isLocked ? `${tz.label} ✓` : tz.label, tz.x, tz.y - half - 11);
 
+        if (tz.mark === 'diamond') {
+          ctx.strokeStyle = this.hexToRgba(activeColor, 0.45);
+          ctx.lineWidth = 1.6;
+          ctx.beginPath();
+          ctx.moveTo(tz.x, tz.y - 16);
+          ctx.lineTo(tz.x + 16, tz.y);
+          ctx.lineTo(tz.x, tz.y + 16);
+          ctx.lineTo(tz.x - 16, tz.y);
+          ctx.closePath();
+          ctx.stroke();
+        } else if (tz.mark === 'ring') {
+          ctx.strokeStyle = this.hexToRgba(activeColor, 0.45);
+          ctx.lineWidth = 1.6;
+          ctx.beginPath();
+          ctx.arc(tz.x, tz.y, 15, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+
         ctx.restore();
       }
     }
@@ -715,6 +733,24 @@
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
         ctx.fillText(blk.label, 0, 0.5);
+
+        if (blk.mark === 'diamond') {
+          ctx.strokeStyle = 'rgba(224, 242, 254, 0.72)';
+          ctx.lineWidth = 1.3;
+          ctx.beginPath();
+          ctx.moveTo(0, -half + 4);
+          ctx.lineTo(half - 4, 0);
+          ctx.lineTo(0, half - 4);
+          ctx.lineTo(-half + 4, 0);
+          ctx.closePath();
+          ctx.stroke();
+        } else if (blk.mark === 'ring') {
+          ctx.strokeStyle = 'rgba(254, 243, 199, 0.75)';
+          ctx.lineWidth = 1.4;
+          ctx.beginPath();
+          ctx.arc(0, 0, half - 5, 0, Math.PI * 2);
+          ctx.stroke();
+        }
 
         if (state.wrongTargetBlockId === blk.id) {
           ctx.font = '700 9px Consolas, monospace';

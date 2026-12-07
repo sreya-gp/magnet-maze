@@ -162,7 +162,7 @@
       difficulty: 'Intermediate',
       threeStarScore: 2950,
       twoStarScore: 2650,
-      cardDesc: 'Shifting Stage Geometry · 2:00 Countdown · Magnetic Barrier · Multi-Block',
+      cardDesc: '2 Distinct Blocks (B1/B2) · 2 Targets · Narrow Passages · 2:00 Countdown',
       width: 1050,
       height: 700,
       playerRadius: 21,
@@ -170,57 +170,56 @@
       magneticSettings: {
         maxRange: 520,
         hasEnergyMeter: true,
-        energyDrain: 10.5,
-        energyRegen: 17.0
+        energyDrain: 9.5,
+        energyRegen: 18.0
       },
       completionConditions: {
-        requiredTargets: 3,
+        requiredTargets: 2,
         requireAllSwitches: false,
         requireExitEntry: false,
         timeLimitMs: 120000
       },
       floorLabels: [
-        { x: 775, y: 46, text: 'CONTAINMENT VAULT', box: { x: 755, y: 26, w: 268, h: 220 }, fill: 'rgba(168, 85, 247, 0.045)' },
-        { x: 506, y: 345, text: 'NARROW PASSAGE' }
+        { x: 448, y: 150, text: 'UPPER NARROW PASSAGE' },
+        { x: 448, y: 558, text: 'LOWER NARROW PASSAGE' }
       ],
-      bannerTag: 'LEVEL 2 · TWIN & MULTI-BLOCK PREP',
+      bannerTag: 'LEVEL 2 · TWIN BLOCKS (02:00)',
       bannerHtml:
-        'Match all metal blocks to their targets before the <strong>2:00</strong> countdown expires. Press <kbd>Space</kbd> while moving to recharge Energy!',
-      tipTitle: 'Tactical Guide',
+        'Attract &amp; repel <strong style="color:#00e5ff">B1 (◆ Cyan)</strong> into <strong>Target 1</strong> and <strong style="color:#fbbf24">B2 (◎ Amber)</strong> into <strong>Target 2</strong> before 02:00 expires!',
+      tipTitle: 'Twin Block Tactics',
       tipCopy:
-        'Purple-cyan Magnetic Barriers block your magnet but let metal blocks pass through. Use Space while moving to regenerate Magnetic Energy.',
+        'Each block has a unique symbol and color (◆ B1 / ◎ B2) and only locks in its matching target zone. Watch the shifting central hazard!',
       objective:
-        'Position all metal blocks in their matching Target Zones while managing Magnetic Energy and timing past shifting hazards.',
-      playerSpawn: { x: 105, y: 345 },
+        'Guide B1 (Cyan ◆) into Target 1 and B2 (Amber ◎) into Target 2 through the narrow passages within 02:00.',
+      playerSpawn: { x: 105, y: 350 },
       blocks: [
-        { id: 1, x: 100, y: 585, label: 'Fe-1', color: '#00e5ff' },
-        { id: 2, x: 405, y: 515, label: 'Fe-2', color: '#fbbf24' },
-        { id: 3, x: 952, y: 125, label: 'Fe-3', color: '#c084fc' }
+        { id: 1, x: 105, y: 125, label: 'B1', color: '#00e5ff', mark: 'diamond' },
+        { id: 2, x: 105, y: 575, label: 'B2', color: '#fbbf24', mark: 'ring' }
       ],
       targetZones: [
-        { id: 1, x: 475, y: 105, size: 76, label: 'TARGET 1', color: '#00e5ff' },
-        { id: 2, x: 935, y: 341, size: 76, label: 'TARGET 2', color: '#fbbf24' },
-        { id: 3, x: 935, y: 585, size: 76, label: 'TARGET 3', color: '#c084fc' }
+        { id: 1, x: 935, y: 130, size: 78, label: 'TARGET 1', color: '#00e5ff', mark: 'diamond' },
+        { id: 2, x: 935, y: 570, size: 78, label: 'TARGET 2', color: '#fbbf24', mark: 'ring' }
       ],
       exitGate: { x: 675, y: 676, w: 130, h: 16, side: 'bottom' },
       movingObstacles: [
-        { x: 755, y: 340, w: 38, h: 74, axis: 'y', min: 330, max: 545, speed: 1.75, color: 'purple', kind: 'obstacle' }
-      ],
-      magneticBarriers: [
-        { id: 'vaultBarrier', x: 745, y: 136, w: 20, h: 224, label: 'MAGNETIC BARRIER' }
+        { x: 735, y: 350, w: 32, h: 86, axis: 'y', min: 210, max: 490, speed: 1.7, color: 'purple', kind: 'obstacle' }
       ],
       walls: [
         ...buildOuterWalls(1050, 700),
-        { x: 127, y: 478, w: 206, h: 26, color: 'purple' },
-        { x: 320, y: 590, w: 46, h: 46, color: 'blue', isObstacle: true },
-        { x: 275, y: 238, w: 220, h: 26, color: 'blue' },
-        { x: 569, y: 99, w: 28, h: 151, color: 'purple' },
-        { x: 557, y: 293, w: 175, h: 28, color: 'blue' },
-        { x: 557, y: 389, w: 175, h: 28, color: 'blue' },
-        { x: 544, y: 593, w: 28, h: 166, color: 'purple' },
-        { x: 880, y: 262, w: 292, h: 28, color: 'purple' },
-        { x: 855, y: 125, w: 54, h: 54, color: 'blue', isObstacle: true },
-        { x: 935, y: 443, w: 182, h: 26, color: 'blue' }
+        // Starting bay dividers
+        { x: 124, y: 235, w: 202, h: 26, color: 'purple' },
+        { x: 124, y: 465, w: 202, h: 26, color: 'blue' },
+        // Mid-arena obstacles
+        { x: 350, y: 265, w: 46, h: 46, color: 'blue', isObstacle: true },
+        { x: 350, y: 435, w: 46, h: 46, color: 'purple', isObstacle: true },
+        // Upper narrow passage (72px tall at y: 110..182)
+        { x: 525, y: 67, w: 180, h: 86, color: 'blue' },
+        { x: 525, y: 194, w: 180, h: 24, color: 'blue' },
+        // Lower narrow passage (72px tall at y: 518..590)
+        { x: 525, y: 506, w: 180, h: 24, color: 'purple' },
+        { x: 525, y: 633, w: 180, h: 86, color: 'purple' },
+        // Target bay divider
+        { x: 930, y: 350, w: 192, h: 26, color: 'purple' }
       ]
     }),
 

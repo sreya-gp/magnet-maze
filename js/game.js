@@ -844,6 +844,7 @@
           id: bDef.id,
           label: bDef.label,
           color: bDef.color,
+          mark: bDef.mark || null,
           heavy: Boolean(bDef.heavy),
           size,
           body,
