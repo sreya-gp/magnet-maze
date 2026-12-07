@@ -620,6 +620,22 @@
             ctx.stroke();
           });
           ctx.setLineDash([]);
+
+          // Directional force chevron midpoint indicator
+          const arrowDir = isAttract ? angle + Math.PI : angle;
+          const arrowX = px + Math.cos(angle) * Math.min(dist * 0.5, 95);
+          const arrowY = py + Math.sin(angle) * Math.min(dist * 0.5, 95);
+          ctx.save();
+          ctx.translate(arrowX, arrowY);
+          ctx.rotate(arrowDir);
+          ctx.fillStyle = color;
+          ctx.beginPath();
+          ctx.moveTo(7, 0);
+          ctx.lineTo(-5, -5);
+          ctx.lineTo(-5, 5);
+          ctx.closePath();
+          ctx.fill();
+          ctx.restore();
         }
       } else {
         ctx.strokeStyle = 'rgba(148, 163, 184, 0.14)';
@@ -773,6 +789,12 @@
       ctx.textBaseline = 'middle';
       const symbol = state.magneticMode === 'attract' ? '+' : state.magneticMode === 'repel' ? '−' : '•';
       ctx.fillText(symbol, 0, 0.5);
+
+      if (state.magneticMode !== 'off') {
+        ctx.font = '800 8.5px Consolas, monospace';
+        ctx.fillStyle = modeColor;
+        ctx.fillText(state.magneticMode === 'attract' ? 'ATTRACT' : 'REPEL', 0, r + 17);
+      }
 
       ctx.restore();
     }

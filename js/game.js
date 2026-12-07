@@ -1290,12 +1290,24 @@
 
           const dirSign = this.magneticMode === 'attract' ? -1 : 1;
           let contactScale = 1;
-          if (this.magneticMode === 'attract' && dist < 50) {
-            contactScale = Math.max(0.15, (dist - 40) / 10);
+          if (this.magneticMode === 'attract' && dist < 52) {
+            contactScale = Math.max(0.18, (dist - 40) / 12);
+          } else if (this.magneticMode === 'repel' && dist < 58) {
+            // Smooth close-range ramp prevents sudden unrealistic impulse spikes
+            contactScale = Math.max(0.45, (dist - 36) / 22);
           }
 
+          const modeSettings = this.level.magneticSettings || {};
+          const modeScale =
+            this.magneticMode === 'attract'
+              ? modeSettings.attractScale ?? 1.0
+              : modeSettings.repelScale ?? 1.0;
+
           const heavyScale = blk.heavy ? 0.48 : 1.0;
-          const forceMag = MAGNET_MAX_ACCEL * blk.body.mass * strength * contactScale * heavyScale;
+          const forceMag = Math.min(
+            MAGNET_MAX_ACCEL * blk.body.mass * 1.1,
+            MAGNET_MAX_ACCEL * blk.body.mass * strength * contactScale * heavyScale * modeScale
+          );
           Body.applyForce(blk.body, blk.body.position, {
             x: ux * dirSign * forceMag,
             y: uy * dirSign * forceMag
@@ -1314,14 +1326,21 @@
             x: blk.body.velocity.x * scale,
             y: blk.body.velocity.y * scale
           });
+        } else if (speed > 0 && speed < 0.025 && this.magneticMode === 'off') {
+          Body.setVelocity(blk.body, { x: 0, y: 0 });
         }
       }
 
       this.currentFieldStrength = peakFieldStrength;
       this.updateFieldMeterUI(peakFieldStrength);
 
-      // 6. Step Matter.js physics engine
-      Engine.update(this.engine, dt);
+      // 6. Step Matter.js physics engine in 2 substeps for solid wall & block collisions
+      const subDt = dt / 2;
+      Engine.update(this.engine, subDt);
+      Engine.update(this.engine, subDt);
+
+      // Boundary containment guard (prevents blocks or player escaping maze walls)
+      this.enforceArenaBounds();
 
       // 7. Check Magnetic Switches, Targets & Exit Gate
       this.checkMagneticSwitches();
@@ -1330,6 +1349,42 @@
 
       if (this.level.number === 1 && !this.targetCompleted) {
         this.renderChecklistUI();
+      }
+    }
+
+    enforceArenaBounds() {
+      const wallMargin = 24;
+      const pr = this.level.playerRadius;
+      const minPx = wallMargin + pr;
+      const maxPx = this.level.width - wallMargin - pr;
+      const minPy = wallMargin + pr;
+      const maxPy = this.level.height - wallMargin - pr;
+
+      const px = this.player.position.x;
+      const py = this.player.position.y;
+      if (px < minPx || px > maxPx || py < minPy || py > maxPy) {
+        Body.setPosition(this.player, {
+          x: Math.max(minPx, Math.min(maxPx, px)),
+          y: Math.max(minPy, Math.min(maxPy, py))
+        });
+      }
+
+      for (const blk of this.blocks) {
+        if (blk.locked) continue;
+        const half = blk.size / 2;
+        const minX = wallMargin + half;
+        const maxX = this.level.width - wallMargin - half;
+        const minY = wallMargin + half;
+        const maxY = this.level.height - wallMargin - half;
+        const bx = blk.body.position.x;
+        const by = blk.body.position.y;
+        if (bx < minX || bx > maxX || by < minY || by > maxY) {
+          Body.setPosition(blk.body, {
+            x: Math.max(minX, Math.min(maxX, bx)),
+            y: Math.max(minY, Math.min(maxY, by))
+          });
+          Body.setVelocity(blk.body, { x: 0, y: 0 });
+        }
       }
     }
 
