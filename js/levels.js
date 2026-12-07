@@ -315,13 +315,85 @@
       ]
     }),
 
-    createStubLevel({
+    normalizeLevel({
       id: 'level-4',
       number: 4,
       code: '04',
       name: 'Polarity Switch',
+      title: 'MAGNET MAZE',
+      subtitle: 'Level 4: Polarity Switch',
       difficulty: 'Expert',
-      cardDesc: '3 Blocks · Magnetic Switches · Locked Doors · Sequential Gate Logic'
+      implemented: true,
+      threeStarScore: 5250,
+      twoStarScore: 4950,
+      cardDesc: '3 Blocks · Magnetic Switches · Locked Doors · Magnetic Barrier · Sequential Logic',
+      width: 1200,
+      height: 800,
+      playerRadius: 21,
+      blockSize: 42,
+      magneticSettings: {
+        maxRange: 545,
+        hasEnergyMeter: true,
+        energyDrain: 10.0,
+        energyRegen: 18.0
+      },
+      completionConditions: {
+        requiredTargets: 3,
+        requireAllSwitches: true,
+        requireExitEntry: true,
+        timeLimitMs: null
+      },
+      floorLabels: [
+        { x: 40, y: 46, text: 'BARRIER VAULT', box: { x: 26, y: 26, w: 234, h: 208 }, fill: 'rgba(168, 85, 247, 0.04)' },
+        { x: 375, y: 482, text: 'SECTION 2 · GATE A', box: { x: 362, y: 467, w: 366, h: 306 }, fill: 'rgba(0, 229, 255, 0.03)' },
+        { x: 882, y: 48, text: 'EAST TARGET VAULT' }
+      ],
+      bannerTag: 'LEVEL 4 · POLARITY SWITCH',
+      bannerHtml:
+        'Attract <strong style="color:#00e5ff">Fe-1</strong> through the Magnetic Barrier onto <strong style="color:#00e5ff">SW-A</strong> to open <strong>Gate A</strong>, then hit <strong style="color:#c084fc">SW-B</strong> to open <strong>Gate B</strong>!',
+      tipTitle: 'Switch Sequence',
+      tipCopy:
+        'Switches activate when a metal block rolls onto them. Activate SW-A first to unlock Section 2, then guide Fe-2 onto SW-B to open the East Target Vault.',
+      objective:
+        'Activate SW-A and SW-B in sequence to unlock Gate A and Gate B, seat all three blocks in Targets 1–3, and enter the Exit Gate.',
+      playerSpawn: { x: 105, y: 400 },
+      blocks: [
+        { id: 1, x: 115, y: 130, label: 'Fe-1', color: '#00e5ff', mark: 'diamond' },
+        { id: 2, x: 475, y: 650, label: 'Fe-2', color: '#fbbf24', mark: 'ring' },
+        { id: 3, x: 600, y: 340, label: 'Fe-3', color: '#c084fc' }
+      ],
+      targetZones: [
+        { id: 1, x: 1080, y: 120, size: 76, label: 'TARGET 1', color: '#00e5ff', mark: 'diamond' },
+        { id: 2, x: 1080, y: 395, size: 76, label: 'TARGET 2', color: '#fbbf24', mark: 'ring' },
+        { id: 3, x: 1080, y: 670, size: 76, label: 'TARGET 3', color: '#c084fc' }
+      ],
+      exitGate: { x: 650, y: 24, w: 130, h: 16, side: 'top' },
+      switches: [
+        { id: 'A', x: 475, y: 130, radius: 24, label: 'SW-A', color: '#00e5ff', linkX: 350, linkY: 515 },
+        { id: 'B', x: 645, y: 560, radius: 24, label: 'SW-B', color: '#c084fc', linkX: 860, linkY: 225 }
+      ],
+      lockedGates: [
+        { id: 'gateA', switchId: 'A', x: 350, y: 515, w: 24, h: 120, label: 'GATE A' },
+        { id: 'gateB', switchId: 'B', x: 860, y: 225, w: 24, h: 130, label: 'GATE B' }
+      ],
+      magneticBarriers: [
+        { id: 'barrier1', x: 270, y: 134, w: 20, h: 222, label: 'MAGNETIC BARRIER' }
+      ],
+      walls: [
+        ...buildOuterWalls(1200, 800),
+        // Section 1: Magnetic Barrier vault floor
+        { x: 147, y: 245, w: 246, h: 24, color: 'purple' },
+        // Section 2 enclosure (paired with GATE A)
+        { x: 545, y: 455, w: 390, h: 24, color: 'blue' },
+        { x: 740, y: 615, w: 24, h: 322, color: 'blue' },
+        { x: 350, y: 676, w: 24, h: 200, color: 'purple' },
+        // Section 3: East Target Vault enclosure (paired with GATE B)
+        { x: 860, y: 92, w: 24, h: 136, color: 'purple' },
+        { x: 860, y: 533, w: 24, h: 486, color: 'purple' },
+        // Obstacles inside East Target Vault
+        { x: 965, y: 255, w: 46, h: 46, color: 'blue', isObstacle: true },
+        { x: 965, y: 535, w: 46, h: 46, color: 'purple', isObstacle: true }
+      ]
     }),
 
     createStubLevel({
