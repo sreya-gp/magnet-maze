@@ -1036,7 +1036,7 @@
     updateTargetsUI() {
       const total = this.blocks.length;
       const done = this.blocks.filter((b) => b.locked).length;
-      this.elTargetsValue.textContent = `${done} / ${total}`;
+      this.elTargetsValue.textContent = `${done}/${total}`;
       this.elTargetsPill.classList.toggle('all-done', done === total);
       this.renderChecklistUI();
     }
@@ -1557,6 +1557,11 @@
       const didOpenExit = this.tryOpenExitGate();
       if (!didOpenExit) {
         this.sound.playTargetLock(blk.id);
+        const done = this.blocks.filter((b) => b.locked).length;
+        const total = this.blocks.length;
+        this.elBannerTag.textContent = `TARGET ${blk.id} LOCKED · ${done}/${total} COMPLETE`;
+        this.elBannerCopy.innerHTML = `<strong style="color:#4ade80">${blk.label}</strong> secured! Progress: <strong>${done}/${total}</strong> targets.`;
+        this.tutorialBanner.classList.remove('hidden');
       }
       this.updateInteractiveTutorial();
     }
