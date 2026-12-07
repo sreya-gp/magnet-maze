@@ -233,7 +233,7 @@
       difficulty: 'Advanced',
       threeStarScore: 4050,
       twoStarScore: 3750,
-      cardDesc: '3 Blocks · Narrow Corridors · Interconnected Paths · Corners & Dead Ends',
+      cardDesc: '3 Blocks · Moving & Rotating Hazards · Field Obstruction Zones · Corridors',
       width: 1200,
       height: 800,
       playerRadius: 21,
@@ -255,14 +255,14 @@
         { x: 482, y: 674, text: 'SOUTH CORRIDOR' },
         { x: 965, y: 582, text: 'CORNER ENTRY' }
       ],
-      bannerTag: 'LEVEL 3 · MAGNETIC CORRIDORS',
+      bannerTag: 'LEVEL 3 · MAGNETIC CORRIDORS & HAZARDS',
       bannerHtml:
-        'Navigate narrow corridors, fixed barriers, and tricky corners to deliver <strong style="color:#00e5ff">Fe-1</strong>, <strong style="color:#fbbf24">Fe-2</strong>, and <strong style="color:#c084fc">Fe-3</strong> into Targets 1–3!',
-      tipTitle: 'Corridor Strategy',
+        'Time past <strong>moving barriers</strong> &amp; <strong>rotating turbines</strong>, and avoid orange <strong>Flux Obstruction Zones</strong> that weaken your magnet!',
+      tipTitle: 'Hazard & Field Tip',
       tipCopy:
-        'Use interconnected central lanes to line up clean attraction pulls and repulsion launches through narrow slots and around dead-end spurs.',
+        'Orange Flux Obstruction Zones dampen magnetic force by 75%. Reposition your magnet outside the zone for full pull/push power!',
       objective:
-        'Deliver all three metal blocks through the interconnected corridor maze into Targets 1–3, then enter the Exit Gate.',
+        'Deliver all three metal blocks past moving barriers, rotating turbines, and field obstruction zones into Targets 1–3, then enter the Exit Gate.',
       playerSpawn: { x: 105, y: 400 },
       blocks: [
         { id: 1, x: 100, y: 115, label: 'Fe-1', color: '#00e5ff', mark: 'diamond' },
@@ -275,6 +275,18 @@
         { id: 3, x: 1085, y: 675, size: 76, label: 'TARGET 3', color: '#c084fc' }
       ],
       exitGate: { x: 800, y: 24, w: 130, h: 16, side: 'top' },
+      movingObstacles: [
+        { x: 778, y: 205, w: 24, h: 92, axis: 'y', min: 120, max: 300, speed: 1.65, color: 'blue', kind: 'wall' },
+        { x: 495, y: 510, w: 84, h: 24, axis: 'x', min: 445, max: 545, speed: 1.55, color: 'purple', kind: 'obstacle' }
+      ],
+      rotatingObstacles: [
+        { x: 485, y: 295, length: 98, thickness: 18, speed: 0.022, color: 'purple' },
+        { x: 745, y: 575, length: 96, thickness: 18, speed: -0.022, color: 'blue' }
+      ],
+      obstructionZones: [
+        { x: 665, y: 115, w: 110, h: 90, label: 'FIELD OBSTRUCTION', attenuation: 0.25 },
+        { x: 745, y: 710, w: 116, h: 86, label: 'FIELD OBSTRUCTION', attenuation: 0.25 }
+      ],
       walls: [
         ...buildOuterWalls(1200, 800),
         // Upper-left bay & dead-end spur
@@ -291,8 +303,8 @@
         { x: 545, y: 741, w: 190, h: 70, color: 'purple' },
         // Interconnected central dividers
         { x: 375, y: 400, w: 24, h: 220, color: 'purple' },
-        { x: 645, y: 315, w: 160, h: 24, color: 'blue' },
-        { x: 645, y: 485, w: 160, h: 24, color: 'purple' },
+        { x: 645, y: 315, w: 140, h: 24, color: 'blue' },
+        { x: 645, y: 485, w: 140, h: 24, color: 'purple' },
         // Right target dividers & corner obstacles
         { x: 1010, y: 260, w: 332, h: 24, color: 'purple' },
         { x: 1010, y: 530, w: 332, h: 24, color: 'blue' },

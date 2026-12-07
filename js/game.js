@@ -1313,9 +1313,17 @@
               : modeSettings.repelScale ?? 1.0;
 
           const heavyScale = blk.heavy ? 0.48 : 1.0;
+          const zoneAttenuation = this.computeObstructionAttenuation(
+            this.player.position,
+            blk.body.position
+          );
+          const effectiveStrength = strength * zoneAttenuation;
+          blk.activeForce = effectiveStrength;
+          if (effectiveStrength > peakFieldStrength) peakFieldStrength = effectiveStrength;
+
           const forceMag = Math.min(
             MAGNET_MAX_ACCEL * blk.body.mass * 1.1,
-            MAGNET_MAX_ACCEL * blk.body.mass * strength * contactScale * heavyScale * modeScale
+            MAGNET_MAX_ACCEL * blk.body.mass * effectiveStrength * contactScale * heavyScale * modeScale
           );
           Body.applyForce(blk.body, blk.body.position, {
             x: ux * dirSign * forceMag,
@@ -1394,6 +1402,29 @@
         this.elBannerCopy.innerHTML =
           '<strong>Target Activated!</strong> Exit unlocked — drive into the green <strong>Exit Gate</strong> above!';
       }
+    }
+
+    computeObstructionAttenuation(pPos, bPos) {
+      const zones = this.level.obstructionZones || [];
+      if (zones.length === 0) return 1;
+
+      let factor = 1;
+      for (const z of zones) {
+        const minX = z.x - z.w / 2;
+        const maxX = z.x + z.w / 2;
+        const minY = z.y - z.h / 2;
+        const maxY = z.y + z.h / 2;
+
+        // Sample midpoint & block position inside obstruction zone
+        const mx = (pPos.x + bPos.x) / 2;
+        const my = (pPos.y + bPos.y) / 2;
+        const blockInside = bPos.x >= minX && bPos.x <= maxX && bPos.y >= minY && bPos.y <= maxY;
+        const midInside = mx >= minX && mx <= maxX && my >= minY && my <= maxY;
+        if (blockInside || midInside) {
+          factor = Math.min(factor, z.attenuation ?? 0.25);
+        }
+      }
+      return factor;
     }
 
     enforceArenaBounds() {

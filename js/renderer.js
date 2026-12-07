@@ -121,6 +121,7 @@
       ctx.clearRect(0, 0, this.logicalWidth, this.logicalHeight);
 
       this.drawBackground(ctx, state);
+      this.drawObstructionZones(ctx, state);
       this.drawSwitchConduits(ctx, state);
       this.drawSwitches(ctx, state);
       this.drawTargetZones(ctx, state);
@@ -185,6 +186,45 @@
           ctx.fillStyle = fl.color || 'rgba(148, 163, 184, 0.58)';
           ctx.fillText(fl.text, fl.x, fl.y);
         }
+        ctx.restore();
+      }
+    }
+
+    drawObstructionZones(ctx, state) {
+      const zones = state.level.obstructionZones || [];
+      if (zones.length === 0) return;
+
+      const pulse = 0.5 + 0.5 * Math.sin(state.animTime * 4.5);
+      for (const z of zones) {
+        const x = z.x - z.w / 2;
+        const y = z.y - z.h / 2;
+        ctx.save();
+        ctx.fillStyle = `rgba(249, 115, 22, ${0.09 + pulse * 0.06})`;
+        ctx.strokeStyle = `rgba(251, 146, 60, ${0.55 + pulse * 0.25})`;
+        ctx.lineWidth = 1.8;
+        ctx.setLineDash([7, 5]);
+        ctx.lineDashOffset = -state.animTime * 22;
+        this.roundRect(ctx, x, y, z.w, z.h, 10);
+        ctx.fill();
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        // Subtle hazard diagonal lines inside zone
+        ctx.beginPath();
+        ctx.rect(x + 4, y + 4, z.w - 8, z.h - 8);
+        ctx.clip();
+        ctx.strokeStyle = 'rgba(251, 146, 60, 0.14)';
+        ctx.lineWidth = 2;
+        for (let dx = -z.h; dx < z.w + z.h; dx += 18) {
+          ctx.moveTo(x + dx, y);
+          ctx.lineTo(x + dx - z.h, y + z.h);
+        }
+        ctx.stroke();
+
+        ctx.font = '800 8.5px Consolas, monospace';
+        ctx.textAlign = 'center';
+        ctx.fillStyle = 'rgba(253, 186, 116, 0.85)';
+        ctx.fillText(z.label || 'FIELD OBSTRUCTION', z.x, y + 14);
         ctx.restore();
       }
     }
