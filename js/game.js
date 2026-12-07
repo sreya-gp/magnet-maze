@@ -1104,10 +1104,10 @@
       const items = [];
       if (this.level.number === 1) {
         const block = this.blocks[0];
-        const pulled = block && block.body.position.x > 195;
+        const pulled = block && (block.body.position.x > 245 || block.body.position.y > 250);
         items.push({ text: 'Pull block out with Attract (A)', done: pulled || this.targetCompleted });
-        items.push({ text: 'Deliver block to Target Zone', done: this.targetCompleted });
-        items.push({ text: 'Unlock Exit & Advance to Level 2', done: this.exitUnlocked });
+        items.push({ text: 'Push through Narrow Passage into Target', done: this.targetCompleted });
+        items.push({ text: 'Enter Unlocked Exit Gate', done: this.isLevelCompleteModalOpen || this.finalVictoryTriggered });
       } else {
         this.switches.forEach((sw) => {
           items.push({
@@ -1557,6 +1557,7 @@
       if (!didOpenExit) {
         this.sound.playTargetLock(blk.id);
       }
+      this.updateInteractiveTutorial();
     }
 
     tryOpenExitGate() {
@@ -1620,9 +1621,16 @@
       const inY = Math.abs(py - gate.y) < 42;
       if (!inX || !inY) return;
 
-      if (this.level.requireExitEntry) {
+      if (this.currentLevelIndex >= LEVELS.length - 1) {
         this.triggerFinalVictorySequence();
       } else {
+        this.magneticMode = 'off';
+        this.currentFieldStrength = 0;
+        this.updateModeUI();
+        this.updateFieldMeterUI(0);
+        this.save.recordCompletion(this.level.number, this.elapsedMs, this.powerActivations);
+        this.renderChecklistUI();
+        this.sound.playTargetComplete();
         this.showLevelCompleteModal();
       }
     }

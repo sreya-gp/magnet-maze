@@ -110,7 +110,7 @@
       completionConditions: {
         requiredTargets: 1,
         requireAllSwitches: false,
-        requireExitEntry: false,
+        requireExitEntry: true,
         timeLimitMs: null
       },
       floorLabels: [
