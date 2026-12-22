@@ -1,0 +1,308 @@
+:root {
+  --bg-obsidian: #0a0d12;
+  --bg-chassis: #131822;
+  --bg-plate: #1b2230;
+  --bg-plate-elevated: #232c3d;
+  --steel-border: #334155;
+  --steel-highlight: rgba(203, 213, 225, 0.14);
+  --pole-north: #38bdf8;
+  --pole-south: #f43f5e;
+  --text-primary: #e2e8f0;
+  --text-muted: #94a3b8;
+  --font-ui: 'Segoe UI', system-ui, -apple-system, sans-serif;
+  --font-mono: 'Cascadia Code', 'Consolas', ui-monospace, monospace;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  min-height: 100%;
+  color: var(--text-primary);
+  font-family: var(--font-ui);
+  background:
+    radial-gradient(circle at 20% 15%, rgba(56, 189, 248, 0.08), transparent 38%),
+    radial-gradient(circle at 82% 85%, rgba(244, 63, 94, 0.07), transparent 40%),
+    repeating-linear-gradient(
+      -45deg,
+      rgba(255, 255, 255, 0.012) 0px,
+      rgba(255, 255, 255, 0.012) 2px,
+      transparent 2px,
+      transparent 10px
+    ),
+    linear-gradient(160deg, #080b10 0%, #10151f 55%, #0b0e15 100%);
+  -webkit-font-smoothing: antialiased;
+}
+
+.app-shell {
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 16px 20px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+/* Top Metallic HUD */
+.hud-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 14px;
+  padding: 12px 18px;
+  border-radius: 12px;
+  background: linear-gradient(180deg, #1f2735 0%, #141a24 100%);
+  border: 1px solid var(--steel-border);
+  box-shadow:
+    inset 0 1px 0 var(--steel-highlight),
+    0 10px 28px rgba(0, 0, 0, 0.45);
+}
+
+.hud-brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.magnet-emblem {
+  width: 42px;
+  height: 42px;
+  border-radius: 9px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  overflow: hidden;
+  border: 1px solid rgba(226, 232, 240, 0.25);
+  box-shadow: 0 0 16px rgba(56, 189, 248, 0.22);
+  font-family: var(--font-mono);
+  font-size: 0.85rem;
+  font-weight: 800;
+}
+
+.magnet-emblem .pole {
+  display: grid;
+  place-items: center;
+}
+
+.pole-n {
+  background: linear-gradient(145deg, #0284c7, var(--pole-north));
+  color: #04131f;
+}
+
+.pole-s {
+  background: linear-gradient(145deg, #be123c, var(--pole-south));
+  color: #fff;
+}
+
+.brand-copy h1 {
+  margin: 0;
+  font-size: 1.2rem;
+  letter-spacing: 0.14em;
+  font-weight: 800;
+  color: #f1f5f9;
+}
+
+.subtitle {
+  margin: 2px 0 0;
+  font-size: 0.78rem;
+  color: var(--text-muted);
+  letter-spacing: 0.05em;
+}
+
+.hud-metrics {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.hud-chip {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 104px;
+  padding: 6px 12px;
+  border-radius: 8px;
+  background: linear-gradient(180deg, #10151e 0%, #171e2b 100%);
+  border: 1px solid #2b3648;
+  box-shadow: inset 0 1px 4px rgba(0, 0, 0, 0.55);
+}
+
+.chip-label {
+  font-size: 0.62rem;
+  letter-spacing: 0.11em;
+  color: var(--text-muted);
+  font-weight: 700;
+}
+
+.chip-value {
+  font-family: var(--font-mono);
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.chip-value.polarity-standby {
+  color: var(--pole-north);
+}
+
+.chip-value.status-ready {
+  color: #4ade80;
+}
+
+/* Workspace Grid */
+.puzzle-workspace {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 290px;
+  gap: 16px;
+  align-items: start;
+}
+
+.canvas-stage {
+  width: 100%;
+}
+
+.metallic-frame {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 3 / 2;
+  padding: 10px;
+  border-radius: 14px;
+  background: linear-gradient(145deg, #273142 0%, #161c26 55%, #222b3a 100%);
+  border: 1px solid #3c4a60;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.14),
+    inset 0 -2px 6px rgba(0, 0, 0, 0.65),
+    0 18px 40px rgba(0, 0, 0, 0.55);
+}
+
+.rivet {
+  position: absolute;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #94a3b8, #334155);
+  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.35), 0 1px 2px rgba(0, 0, 0, 0.8);
+  pointer-events: none;
+}
+
+.rivet-tl { top: 8px; left: 8px; }
+.rivet-tr { top: 8px; right: 8px; }
+.rivet-bl { bottom: 8px; left: 8px; }
+.rivet-br { bottom: 8px; right: 8px; }
+
+#game-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 8px;
+  background: #0b0f17;
+  border: 1px solid #293548;
+  box-shadow: inset 0 0 24px rgba(0, 0, 0, 0.7);
+}
+
+/* Side Steel Panel */
+.side-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.steel-card {
+  padding: 14px 16px;
+  border-radius: 12px;
+  background: linear-gradient(180deg, var(--bg-plate-elevated) 0%, var(--bg-plate) 100%);
+  border: 1px solid var(--steel-border);
+  box-shadow:
+    inset 0 1px 0 var(--steel-highlight),
+    0 8px 20px rgba(0, 0, 0, 0.35);
+}
+
+.card-heading {
+  margin: 0 0 8px;
+  font-size: 0.76rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--pole-north);
+}
+
+.card-text {
+  margin: 0;
+  font-size: 0.84rem;
+  line-height: 1.5;
+  color: #cbd5e1;
+}
+
+.polarity-legend {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.legend-item {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-size: 0.82rem;
+  color: #cbd5e1;
+}
+
+.legend-dot {
+  width: 11px;
+  height: 11px;
+  border-radius: 3px;
+  flex-shrink: 0;
+}
+
+.legend-dot.north {
+  background: var(--pole-north);
+  box-shadow: 0 0 8px rgba(56, 189, 248, 0.6);
+}
+
+.legend-dot.south {
+  background: var(--pole-south);
+  box-shadow: 0 0 8px rgba(244, 63, 94, 0.6);
+}
+
+.legend-dot.steel {
+  background: linear-gradient(135deg, #94a3b8, #475569);
+  border: 1px solid #cbd5e1;
+}
+
+.telemetry-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 5px 0;
+  font-size: 0.82rem;
+  color: var(--text-muted);
+  border-bottom: 1px solid rgba(148, 163, 184, 0.12);
+}
+
+.telemetry-row:last-child {
+  border-bottom: none;
+  padding-bottom: 0;
+}
+
+.mono-val {
+  font-family: var(--font-mono);
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+@media (max-width: 960px) {
+  .puzzle-workspace {
+    grid-template-columns: 1fr;
+  }
+
+  .side-panel {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  }
+}

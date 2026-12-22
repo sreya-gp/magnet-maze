@@ -2,491 +2,95 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>MAGNET MAZE – 2D Physics Puzzle Game</title>
-  <link rel="stylesheet" href="styles.css?v=6" />
-  <script src="vendor/matter.min.js" defer></script>
-  <script src="js/audio.js?v=6" defer></script>
-  <script src="js/storage.js?v=6" defer></script>
-  <script src="js/levels.js?v=6" defer></script>
-  <script src="js/renderer.js?v=6" defer></script>
-  <script src="js/game.js?v=6" defer></script>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Magnet Maze</title>
+  <link rel="stylesheet" href="css/styles.css" />
+  <script src="js/renderer.js" defer></script>
+  <script src="js/game.js" defer></script>
+  <script src="js/main.js" defer></script>
 </head>
 <body>
-  <!-- Ambient Animated Background for Menu Screens -->
-  <canvas id="ambient-bg-canvas" aria-hidden="true"></canvas>
-
-  <!-- ==================== SCREEN 1: PRO HOME PAGE ==================== -->
-  <section id="screen-home" class="screen active" aria-label="Home Page">
-    <div class="home-shell">
-      <header class="home-topbar">
-        <div class="home-brand-mini">
-          <span class="pole-pill n">N</span>
-          <span class="pole-pill s">S</span>
-          <span class="brand-mini-text">MAGNET MAZE ENGINE v2.0</span>
+  <div class="app-shell">
+    <!-- Top Metallic HUD Bar -->
+    <header class="hud-bar" aria-label="Game Status">
+      <div class="hud-brand">
+        <div class="magnet-emblem" aria-hidden="true">
+          <span class="pole pole-n">N</span>
+          <span class="pole pole-s">S</span>
         </div>
-        <div class="home-topbar-actions">
-          <button id="home-audio-btn" class="icon-pill-btn" type="button" aria-pressed="true">
-            <span id="home-audio-icon">🔊</span>
-            <span id="home-audio-label">Audio: ON</span>
-          </button>
+        <div class="brand-copy">
+          <h1>MAGNET MAZE</h1>
+          <p class="subtitle">2D Magnetic Puzzle Engine</p>
         </div>
-      </header>
+      </div>
 
-      <div class="home-hero-grid">
-        <div class="home-hero-left">
-          <div class="hero-tag">2D PHYSICS PUZZLE ADVENTURE</div>
-          <h1 class="hero-title">MAGNET<br /><span>MAZE</span></h1>
-          <p class="hero-tagline">
-            Harness attraction and repulsion fields to steer ferromagnetic cores past dynamic barriers, rotating turbines, and chained switches.
+      <div class="hud-metrics">
+        <div class="hud-chip">
+          <span class="chip-label">STAGE</span>
+          <span id="hud-stage" class="chip-value">01</span>
+        </div>
+        <div class="hud-chip">
+          <span class="chip-label">POLARITY</span>
+          <span id="hud-polarity" class="chip-value polarity-standby">STANDBY</span>
+        </div>
+        <div class="hud-chip">
+          <span class="chip-label">ENGINE</span>
+          <span id="hud-engine-status" class="chip-value status-ready">READY</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main 2D Puzzle Stage & Control Sidebar -->
+    <main class="puzzle-workspace">
+      <section class="canvas-stage" aria-label="Magnet Maze Canvas">
+        <div class="metallic-frame">
+          <span class="rivet rivet-tl" aria-hidden="true"></span>
+          <span class="rivet rivet-tr" aria-hidden="true"></span>
+          <span class="rivet rivet-bl" aria-hidden="true"></span>
+          <span class="rivet rivet-br" aria-hidden="true"></span>
+          <canvas id="game-canvas" width="900" height="600"></canvas>
+        </div>
+      </section>
+
+      <aside class="side-panel" aria-label="Puzzle Information">
+        <div class="steel-card">
+          <h2 class="card-heading">Magnetic Field</h2>
+          <p class="card-text">
+            Dark metallic containment chamber initialized. Canvas rendering and fixed-delta game loop are active.
           </p>
+        </div>
 
-          <div class="home-cta-group">
-            <button id="btn-home-play" class="cta-primary" type="button">
-              <span class="cta-glow"></span>
-              <span id="btn-home-play-label">PLAY GAME</span>
-              <span class="cta-arrow">→</span>
-            </button>
-            <button id="btn-home-levels" class="cta-secondary" type="button">
-              <span>SELECT LEVEL</span>
-              <span id="home-level-chip" class="chip-badge">1 / 7 UNLOCKED</span>
-            </button>
-          </div>
-
-          <div class="home-secondary-links">
-            <button id="btn-home-howto" class="ghost-btn" type="button">
-              <span>?</span> How to Play
-            </button>
-            <button id="btn-home-settings" class="ghost-btn" type="button">
-              <span>⚙</span> Settings
-            </button>
+        <div class="steel-card">
+          <h2 class="card-heading">Polarity Indicators</h2>
+          <div class="polarity-legend">
+            <div class="legend-item">
+              <span class="legend-dot north"></span>
+              <span>North Pole (Attraction Flux)</span>
+            </div>
+            <div class="legend-item">
+              <span class="legend-dot south"></span>
+              <span>South Pole (Repulsion Flux)</span>
+            </div>
+            <div class="legend-item">
+              <span class="legend-dot steel"></span>
+              <span>Ferromagnetic Alloy Core</span>
+            </div>
           </div>
         </div>
 
-        <div class="home-hero-right">
-          <div class="reactor-showcase">
-            <div class="reactor-orbit orbit-1"></div>
-            <div class="reactor-orbit orbit-2"></div>
-            <div class="reactor-core">
-              <div class="brand-badge xl">
-                <span class="pole pole-n">N</span>
-                <span class="pole pole-s">S</span>
-              </div>
-            </div>
-            <div class="orbit-node node-a" title="Attract">A</div>
-            <div class="orbit-node node-r" title="Repel">R</div>
-            <div class="orbit-node node-e" title="Energy">⚡</div>
+        <div class="steel-card">
+          <h2 class="card-heading">Loop Telemetry</h2>
+          <div class="telemetry-row">
+            <span>Frame Rate</span>
+            <span id="telemetry-fps" class="mono-val">-- FPS</span>
           </div>
-
-          <div class="campaign-status-card">
-            <div class="status-card-header">
-              <span>CAMPAIGN PROGRESS</span>
-              <span id="home-rank-badge" class="rank-badge">INITIATE</span>
-            </div>
-            <div class="status-metrics-grid">
-              <div class="metric-tile">
-                <span class="metric-label">LEVELS CLEARED</span>
-                <span id="home-stat-cleared" class="metric-val">0 / 7</span>
-              </div>
-              <div class="metric-tile">
-                <span class="metric-label">STARS EARNED</span>
-                <span id="home-stat-stars" class="metric-val gold">0 / 21 ★</span>
-              </div>
-              <div class="metric-tile">
-                <span class="metric-label">BEST SCORE</span>
-                <span id="home-stat-score" class="metric-val cyan">0</span>
-              </div>
-            </div>
+          <div class="telemetry-row">
+            <span>Resolution</span>
+            <span id="telemetry-res" class="mono-val">900 × 600</span>
           </div>
         </div>
-      </div>
-
-      <footer class="home-controls-strip">
-        <span><kbd>↑</kbd><kbd>↓</kbd><kbd>←</kbd><kbd>→</kbd> or <kbd>W</kbd><kbd>S</kbd><kbd>D</kbd> Move</span>
-        <span><kbd class="kbd-attract">A</kbd> Attract</span>
-        <span><kbd class="kbd-repel">R</kbd> Repel</span>
-        <span><kbd>Space</kbd> Stop &amp; Recharge</span>
-        <span><kbd>ESC</kbd> Pause</span>
-      </footer>
-    </div>
-  </section>
-
-  <!-- ==================== SCREEN 2: PRO LEVEL SELECTION ==================== -->
-  <section id="screen-levels" class="screen" aria-label="Level Selection">
-    <div class="subscreen-shell">
-      <header class="subscreen-header">
-        <button id="btn-levels-back" class="back-btn" type="button">← Back to Home</button>
-        <div class="subscreen-title-block">
-          <span class="subscreen-eyebrow">CAMPAIGN SECTORS</span>
-          <h2>Select Level</h2>
-        </div>
-        <div id="levels-total-stars" class="stars-summary-pill">★ 0 / 21</div>
-      </header>
-
-      <div class="campaign-track">
-        <div class="track-line" aria-hidden="true"></div>
-        <div id="level-cards-grid" class="pro-levels-grid"></div>
-      </div>
-    </div>
-  </section>
-
-  <!-- ==================== SCREEN 3: HOW TO PLAY ==================== -->
-  <section id="screen-howto" class="screen" aria-label="How to Play">
-    <div class="subscreen-shell narrow">
-      <header class="subscreen-header">
-        <button id="btn-howto-back" class="back-btn" type="button">← Back</button>
-        <div class="subscreen-title-block">
-          <span class="subscreen-eyebrow">FIELD MANUAL</span>
-          <h2>How to Play</h2>
-        </div>
-        <div></div>
-      </header>
-
-      <div class="howto-grid">
-        <article class="howto-card attract">
-          <div class="howto-icon">⊕</div>
-          <h3>Magnetic Attraction (<kbd class="kbd-attract">A</kbd>)</h3>
-          <p>Creates an inward cyan field that pulls metal blocks smoothly toward your device. Pulls work around obstacles and across Magnetic Barriers.</p>
-        </article>
-        <article class="howto-card repel">
-          <div class="howto-icon">⊖</div>
-          <h3>Magnetic Repulsion (<kbd class="kbd-repel">R</kbd>)</h3>
-          <p>Fires an outward pulse that pushes blocks away. Essential for launching blocks down narrow corridors and triggering chain reactions.</p>
-        </article>
-        <article class="howto-card energy">
-          <div class="howto-icon">⚡</div>
-          <h3>Energy &amp; Stop (<kbd>Space</kbd>)</h3>
-          <p>Active magnetic fields consume Energy. Press <kbd>Space</kbd> while moving to cut power and rapidly regenerate Energy.</p>
-        </article>
-        <article class="howto-card switches">
-          <div class="howto-icon">◈</div>
-          <h3>Switches &amp; Barriers</h3>
-          <p>Purple-cyan Magnetic Barriers block your magnet while letting metal cubes pass. Roll blocks over glowing Switches to disable barriers and open Locked Gates.</p>
-        </article>
-        <article class="howto-card heavy">
-          <div class="howto-icon">▣</div>
-          <h3>Heavy Core &amp; Chain Reactions</h3>
-          <p>Force increases as you get closer. The <strong>HEAVY</strong> block resists pull and needs close proximity — use heavy momentum to slam lighter blocks forward!</p>
-        </article>
-        <article class="howto-card controls">
-          <div class="howto-icon">⌖</div>
-          <h3>Controls &amp; Scoring</h3>
-          <p>Move with <kbd>↑</kbd><kbd>↓</kbd><kbd>←</kbd><kbd>→</kbd> or <kbd>W</kbd><kbd>S</kbd><kbd>D</kbd> (or Touch D-Pad on mobile). Beat levels faster with fewer activations to earn <strong>3 Stars ★</strong>!</p>
-        </article>
-      </div>
-
-      <div class="subscreen-footer-cta">
-        <button id="btn-howto-play" class="cta-primary" type="button">Launch Game →</button>
-      </div>
-    </div>
-  </section>
-
-  <!-- ==================== SCREEN 4: SETTINGS ==================== -->
-  <section id="screen-settings" class="screen" aria-label="Settings">
-    <div class="subscreen-shell narrow">
-      <header class="subscreen-header">
-        <button id="btn-settings-back" class="back-btn" type="button">← Back to Home</button>
-        <div class="subscreen-title-block">
-          <span class="subscreen-eyebrow">SYSTEM PREFERENCES</span>
-          <h2>Settings</h2>
-        </div>
-        <div></div>
-      </header>
-
-      <div class="settings-panel-card">
-        <div class="settings-list">
-          <div class="setting-row">
-            <div class="setting-info">
-              <span class="setting-name">Background Music</span>
-              <span class="setting-sub">Ambient futuristic synth soundtrack</span>
-            </div>
-            <button id="set-music-toggle" class="toggle-chip on" type="button">ON</button>
-          </div>
-          <div class="setting-row">
-            <label class="setting-info" for="set-music-vol">
-              <span class="setting-name">Music Volume</span>
-            </label>
-            <input id="set-music-vol" class="range-slider" type="range" min="0" max="100" value="45" />
-          </div>
-          <div class="setting-row">
-            <div class="setting-info">
-              <span class="setting-name">Sound Effects</span>
-              <span class="setting-sub">Magnetic fields, collisions, switch &amp; victory chimes</span>
-            </div>
-            <button id="set-sfx-toggle" class="toggle-chip on" type="button">ON</button>
-          </div>
-          <div class="setting-row">
-            <label class="setting-info" for="set-sfx-vol">
-              <span class="setting-name">SFX Volume</span>
-            </label>
-            <input id="set-sfx-vol" class="range-slider" type="range" min="0" max="100" value="75" />
-          </div>
-          <div class="setting-row">
-            <div class="setting-info">
-              <span class="setting-name">Touch Controls</span>
-              <span class="setting-sub">On-screen D-Pad &amp; polarity pad (Auto on mobile)</span>
-            </div>
-            <button id="set-touch-mode" class="toggle-chip" type="button">AUTO</button>
-          </div>
-          <div class="setting-row danger-row">
-            <div class="setting-info">
-              <span class="setting-name">Campaign Progress</span>
-              <span id="reset-progress-status" class="setting-sub">Lock levels 2–7 &amp; clear stars and scores</span>
-            </div>
-            <button id="btn-reset-progress" class="danger-btn" type="button">Reset Progress</button>
-          </div>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- ==================== SCREEN 5: IN-GAME ARENA ==================== -->
-  <section id="screen-game" class="screen" aria-label="Game Arena">
-    <div class="app-shell">
-      <header class="hud-bar" aria-label="Game status and controls">
-        <div class="hud-brand">
-          <div class="brand-badge" aria-hidden="true">
-            <span class="pole pole-n">N</span>
-            <span class="pole pole-s">S</span>
-          </div>
-          <div class="brand-text">
-            <h1 id="game-title">MAGNET MAZE</h1>
-            <p id="level-subtitle" class="level-subtitle">Level 1: Magnetic Basics</p>
-          </div>
-        </div>
-
-        <div class="hud-status-group">
-          <div class="hud-pill level-pill">
-            <span class="pill-label">LEVEL</span>
-            <span id="hud-level-number" class="pill-value">01 / 07</span>
-          </div>
-
-          <div id="hud-mode-pill" class="hud-pill mode-pill mode-off" aria-live="polite">
-            <span class="pill-label">MODE</span>
-            <span id="hud-mode-value" class="pill-value">OFF (SPACE)</span>
-          </div>
-
-          <div id="hud-energy-pill" class="hud-pill energy-pill">
-            <span class="pill-label">ENERGY</span>
-            <div class="field-meter-wrap">
-              <div id="hud-energy-bar" class="energy-meter-bar"></div>
-            </div>
-            <span id="hud-energy-pct" class="pill-value small">100%</span>
-          </div>
-
-          <div class="hud-pill field-pill">
-            <span class="pill-label">FORCE</span>
-            <div class="field-meter-wrap">
-              <div id="hud-field-bar" class="field-meter-bar"></div>
-            </div>
-            <span id="hud-field-pct" class="pill-value small">0%</span>
-          </div>
-
-          <div id="hud-targets-pill" class="hud-pill targets-pill">
-            <span class="pill-label">TARGETS</span>
-            <span id="hud-targets-value" class="pill-value">0 / 1</span>
-          </div>
-
-          <div class="hud-pill score-pill">
-            <span class="pill-label">SCORE</span>
-            <span id="hud-score-value" class="pill-value">0</span>
-          </div>
-
-          <div id="hud-timer-pill" class="hud-pill timer-pill">
-            <span class="pill-label">TIMER</span>
-            <span id="hud-timer-value" class="pill-value">00:00</span>
-          </div>
-
-          <div id="hud-exit-pill" class="hud-pill exit-pill exit-locked">
-            <span class="pill-label">EXIT</span>
-            <span id="hud-exit-value" class="pill-value">LOCKED</span>
-          </div>
-        </div>
-
-        <div class="hud-actions">
-          <button id="btn-home" class="hud-btn" type="button" title="Home Page">
-            <span class="btn-icon">⌂</span>
-            <span>Home</span>
-          </button>
-          <button id="btn-levels" class="hud-btn" type="button" title="Level Selection">
-            <span class="btn-icon">☰</span>
-            <span>Levels</span>
-          </button>
-          <button id="btn-tutorial" class="hud-btn" type="button" title="How to Play">
-            <span class="btn-icon">?</span>
-            <span>Help</span>
-          </button>
-          <button id="btn-sound" class="hud-btn" type="button" aria-pressed="true" title="Toggle Audio">
-            <span id="sound-icon" class="btn-icon">🔊</span>
-            <span id="sound-label">Audio</span>
-          </button>
-          <button id="btn-pause" class="hud-btn" type="button" aria-pressed="false" title="Pause Game (ESC)">
-            <span class="btn-icon">⏸</span>
-            <span>Pause</span>
-          </button>
-          <button id="btn-restart" class="hud-btn hud-btn-accent" type="button" title="Restart Level">
-            <span class="btn-icon">↻</span>
-            <span>Restart</span>
-          </button>
-        </div>
-      </header>
-
-      <main class="workspace-grid">
-        <section class="arena-panel" aria-label="Magnet Maze Play Area">
-          <div class="canvas-frame">
-            <canvas id="game-canvas" width="900" height="600"></canvas>
-
-            <!-- Non-blocking Level Hint Banner -->
-            <div id="tutorial-banner" class="tutorial-banner" role="region" aria-label="Level Tip">
-              <div class="tutorial-banner-header">
-                <span id="tutorial-banner-tag" class="tutorial-tag">QUICK TUTORIAL · LEVEL 1</span>
-                <button id="btn-dismiss-banner" class="banner-close" type="button" aria-label="Hide tutorial banner">✕</button>
-              </div>
-              <p id="tutorial-banner-copy" class="tutorial-banner-copy"></p>
-            </div>
-
-            <!-- Pause Overlay -->
-            <div id="overlay-pause" class="game-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="pause-title">
-              <div class="overlay-card">
-                <div class="overlay-badge purple">SYSTEM PAUSED</div>
-                <h2 id="pause-title">Game Paused</h2>
-                <p class="overlay-desc">Simulation paused. Press <kbd>ESC</kbd> or Resume to continue.</p>
-                <div class="overlay-actions">
-                  <button id="btn-resume" class="primary-btn" type="button">Resume</button>
-                  <button id="btn-pause-restart" class="secondary-btn" type="button">Restart</button>
-                  <button id="btn-pause-levels" class="secondary-btn" type="button">Levels</button>
-                  <button id="btn-pause-home" class="secondary-btn" type="button">Home</button>
-                </div>
-              </div>
-            </div>
-
-            <!-- Lose / Time Expired Overlay -->
-            <div id="overlay-lose" class="game-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="lose-title">
-              <div class="overlay-card lose-card">
-                <div class="overlay-badge lose">TIME EXPIRED · MISSION FAILED</div>
-                <h2 id="lose-title">Containment Timer Expired!</h2>
-                <p id="lose-subtitle" class="overlay-desc">
-                  The countdown reached 00:00 before all target zones were secured.
-                </p>
-                <div class="overlay-actions">
-                  <button id="btn-lose-retry" class="primary-btn" type="button">Try Again ↻</button>
-                  <button id="btn-lose-levels" class="secondary-btn" type="button">Levels</button>
-                  <button id="btn-lose-home" class="secondary-btn" type="button">Home</button>
-                </div>
-              </div>
-            </div>
-
-            <!-- Level Complete / Final Victory Overlay -->
-            <div id="overlay-complete" class="game-overlay translucent hidden" role="dialog" aria-modal="true" aria-labelledby="complete-title">
-              <div class="overlay-card complete-card wide-complete">
-                <div id="complete-badge" class="overlay-badge green">TARGET COMPLETED · EXIT UNLOCKED</div>
-                <h2 id="complete-title">Level Complete!</h2>
-                <div id="complete-stars" class="complete-stars" aria-label="Star Rating">★★★</div>
-                <p id="complete-subtitle" class="overlay-desc"></p>
-                <div id="unlock-callout" class="unlock-callout hidden">★ NEXT LEVEL UNLOCKED</div>
-                <div id="complete-levels-summary" class="levels-summary hidden" aria-label="Completed Levels Summary"></div>
-                <div class="stats-row">
-                  <div class="stat-box">
-                    <span id="stat-time-label" class="stat-label">TIME</span>
-                    <span id="stat-time" class="stat-value">00:00</span>
-                  </div>
-                  <div class="stat-box">
-                    <span id="stat-switches-label" class="stat-label">ACTIVATIONS</span>
-                    <span id="stat-switches" class="stat-value">0</span>
-                  </div>
-                  <div id="stat-score-box" class="stat-box">
-                    <span id="stat-score-label" class="stat-label">SCORE</span>
-                    <span id="stat-score" class="stat-value gold">0</span>
-                  </div>
-                </div>
-                <div class="overlay-actions">
-                  <button id="btn-next-level" class="primary-btn green-btn" type="button">Next Level →</button>
-                  <button id="btn-replay-level" class="secondary-btn" type="button">Replay</button>
-                  <button id="btn-complete-levels" class="secondary-btn" type="button">Levels</button>
-                  <button id="btn-complete-home" class="secondary-btn" type="button">Home</button>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <!-- Mobile / Touch Virtual Controls -->
-          <div id="touch-controls" class="touch-controls" aria-label="Touch Controls">
-            <div class="dpad" aria-label="Directional Pad">
-              <button class="dpad-btn up" type="button" data-key="ArrowUp" aria-label="Move Up">▲</button>
-              <button class="dpad-btn left" type="button" data-key="ArrowLeft" aria-label="Move Left">◀</button>
-              <button class="dpad-btn right" type="button" data-key="ArrowRight" aria-label="Move Right">▶</button>
-              <button class="dpad-btn down" type="button" data-key="ArrowDown" aria-label="Move Down">▼</button>
-            </div>
-            <div class="touch-polarity-pad">
-              <button id="touch-attract" class="touch-mode-btn attract" type="button" data-mode="attract">ATTRACT (A)</button>
-              <button id="touch-repel" class="touch-mode-btn repel" type="button" data-mode="repel">REPEL (R)</button>
-              <button id="touch-off" class="touch-mode-btn off active" type="button" data-mode="off">STOP (SPACE)</button>
-            </div>
-          </div>
-        </section>
-
-        <!-- Side Instructions & Controls Panel -->
-        <aside class="info-sidebar" aria-label="Instructions and Controls">
-          <div class="info-card">
-            <div class="card-header-row">
-              <h2 class="card-title">Objective</h2>
-              <span id="sidebar-timer" class="timer-badge">00:00</span>
-            </div>
-            <p id="objective-text" class="card-copy"></p>
-            <ul class="checklist" id="objective-checklist"></ul>
-          </div>
-
-          <div class="info-card">
-            <h2 class="card-title">Magnetic Mode</h2>
-            <div class="mode-selector" role="group" aria-label="Select magnetic mode">
-              <button id="mode-btn-attract" class="mode-btn attract" type="button" data-mode="attract">
-                <span class="mode-key">A</span>
-                <span class="mode-name">Attract</span>
-              </button>
-              <button id="mode-btn-repel" class="mode-btn repel" type="button" data-mode="repel">
-                <span class="mode-key">R</span>
-                <span class="mode-name">Repel</span>
-              </button>
-              <button id="mode-btn-off" class="mode-btn off active" type="button" data-mode="off">
-                <span class="mode-key">SPACE</span>
-                <span class="mode-name">Stop</span>
-              </button>
-            </div>
-          </div>
-
-          <div class="info-card">
-            <h2 class="card-title">Controls</h2>
-            <div class="controls-list">
-              <div class="control-row">
-                <span class="control-action">Move Magnet</span>
-                <span class="control-keys"><kbd>↑</kbd><kbd>↓</kbd><kbd>←</kbd><kbd>→</kbd> or <kbd>W</kbd><kbd>S</kbd><kbd>D</kbd></span>
-              </div>
-              <div class="control-row">
-                <span class="control-action">Attraction</span>
-                <span class="control-keys"><kbd class="kbd-attract">A</kbd></span>
-              </div>
-              <div class="control-row">
-                <span class="control-action">Repulsion</span>
-                <span class="control-keys"><kbd class="kbd-repel">R</kbd></span>
-              </div>
-              <div class="control-row">
-                <span class="control-action">Stop &amp; Recharge</span>
-                <span class="control-keys"><kbd>Space</kbd></span>
-              </div>
-              <div class="control-row">
-                <span class="control-action">Pause / Resume</span>
-                <span class="control-keys"><kbd>ESC</kbd></span>
-              </div>
-            </div>
-          </div>
-
-          <div class="info-card physics-tip-card">
-            <h2 id="tip-card-title" class="card-title">Physics Tip</h2>
-            <p id="tip-card-copy" class="card-copy small"></p>
-          </div>
-        </aside>
-      </main>
-    </div>
-  </section>
+      </aside>
+    </main>
+  </div>
 </body>
 </html>
