@@ -1,14 +1,17 @@
 (function (global) {
   'use strict';
 
-  const { Renderer } = global.MagnetMaze;
+  const { Renderer, MagneticBackground } = global.MagnetMaze;
 
   class Game {
-    constructor(canvas) {
+    constructor(canvas, bgCanvas) {
       this.canvas = canvas;
       this.renderer = new Renderer(canvas);
+      this.background = new MagneticBackground(bgCanvas);
+
       this.state = {
         running: false,
+        playing: false,
         elapsed: 0,
         fps: 0,
         stage: '01',
@@ -22,6 +25,11 @@
 
       this.elFps = document.getElementById('telemetry-fps');
       this.elEngineStatus = document.getElementById('hud-engine-status');
+      this.elHudStage = document.getElementById('hud-stage');
+      this.elLevelName = document.getElementById('hud-level-name');
+      this.elChamberDesc = document.getElementById('sidebar-chamber-desc');
+
+      global.addEventListener('resize', () => this.background.resize());
     }
 
     init() {
@@ -31,6 +39,16 @@
         this.elEngineStatus.textContent = 'RUNNING';
       }
       this.rafId = global.requestAnimationFrame((ts) => this.loop(ts));
+    }
+
+    setLevel(levelNum, meta) {
+      this.state.playing = true;
+      this.state.stage = meta?.code || String(levelNum).padStart(2, '0');
+      this.renderer.configure(900, 600);
+
+      if (this.elHudStage) this.elHudStage.textContent = this.state.stage;
+      if (this.elLevelName && meta) this.elLevelName.textContent = `Level ${meta.code} · ${meta.name}`;
+      if (this.elChamberDesc && meta) this.elChamberDesc.textContent = meta.desc;
     }
 
     update(dtSec) {
@@ -48,7 +66,8 @@
       }
     }
 
-    render() {
+    render(dtSec) {
+      this.background.updateAndRender(dtSec);
       this.renderer.render(this.state);
     }
 
@@ -60,7 +79,7 @@
       const dtSec = Math.min(0.05, Math.max(0, rawDt));
 
       this.update(dtSec);
-      this.render();
+      this.render(dtSec);
 
       this.rafId = global.requestAnimationFrame((ts) => this.loop(ts));
     }

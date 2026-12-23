@@ -12,6 +12,135 @@
     metalCore: '#94a3b8'
   };
 
+  class MagneticBackground {
+    constructor(canvas) {
+      this.canvas = canvas;
+      this.ctx = canvas ? canvas.getContext('2d') : null;
+      this.width = 1280;
+      this.height = 720;
+      this.particles = [];
+      this.elapsed = 0;
+
+      if (this.canvas && this.ctx) {
+        this.resize();
+        this.seedParticles();
+      }
+    }
+
+    resize() {
+      if (!this.canvas || !this.ctx) return;
+      const dpr = Math.min(global.devicePixelRatio || 1, 2);
+      this.width = global.innerWidth || 1280;
+      this.height = global.innerHeight || 720;
+      this.canvas.width = this.width * dpr;
+      this.canvas.height = this.height * dpr;
+      this.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+
+    seedParticles() {
+      this.particles = [];
+      const count = 42;
+      for (let i = 0; i < count; i++) {
+        this.particles.push({
+          x: Math.random() * this.width,
+          y: Math.random() * this.height,
+          vx: (Math.random() - 0.5) * 0.55,
+          vy: (Math.random() - 0.5) * 0.55,
+          radius: 1.5 + Math.random() * 2.2,
+          pole: i % 2 === 0 ? 'N' : 'S'
+        });
+      }
+    }
+
+    updateAndRender(dtSec) {
+      if (!this.ctx) return;
+      this.elapsed += dtSec;
+
+      const ctx = this.ctx;
+      const w = this.width;
+      const h = this.height;
+      ctx.clearRect(0, 0, w, h);
+
+      // Animated magnetic pole attractors drifting slowly
+      const northX = w * 0.28 + Math.cos(this.elapsed * 0.35) * 70;
+      const northY = h * 0.42 + Math.sin(this.elapsed * 0.42) * 55;
+      const southX = w * 0.72 + Math.cos(this.elapsed * 0.3 + Math.PI) * 70;
+      const southY = h * 0.58 + Math.sin(this.elapsed * 0.38 + Math.PI) * 55;
+
+      // Subtle flux rings around poles
+      ctx.save();
+      for (let i = 0; i < 3; i++) {
+        const phase = (this.elapsed * 0.25 + i / 3) % 1;
+        const r = 45 + phase * 190;
+        const alpha = (1 - phase) * 0.14;
+        ctx.lineWidth = 1.4;
+        ctx.setLineDash([8, 10]);
+
+        ctx.strokeStyle = `rgba(56, 189, 248, ${alpha.toFixed(3)})`;
+        ctx.beginPath();
+        ctx.arc(northX, northY, r, 0, Math.PI * 2);
+        ctx.stroke();
+
+        ctx.strokeStyle = `rgba(244, 63, 94, ${alpha.toFixed(3)})`;
+        ctx.beginPath();
+        ctx.arc(southX, southY, r, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+      ctx.setLineDash([]);
+
+      // Move & draw metallic particles with flux links
+      const stepScale = dtSec * 60;
+      for (const p of this.particles) {
+        const targetX = p.pole === 'N' ? southX : northX;
+        const targetY = p.pole === 'N' ? southY : northY;
+        const dx = targetX - p.x;
+        const dy = targetY - p.y;
+        const dist = Math.max(80, Math.hypot(dx, dy));
+
+        p.vx += (dx / dist) * 0.008 * stepScale;
+        p.vy += (dy / dist) * 0.008 * stepScale;
+        p.vx *= 0.992;
+        p.vy *= 0.992;
+
+        p.x += p.vx * stepScale;
+        p.y += p.vy * stepScale;
+
+        if (p.x < 0) p.x = w;
+        if (p.x > w) p.x = 0;
+        if (p.y < 0) p.y = h;
+        if (p.y > h) p.y = 0;
+      }
+
+      for (let i = 0; i < this.particles.length; i++) {
+        const a = this.particles[i];
+        for (let j = i + 1; j < this.particles.length; j++) {
+          const b = this.particles[j];
+          const d = Math.hypot(a.x - b.x, a.y - b.y);
+          if (d < 130) {
+            const alpha = (1 - d / 130) * 0.14;
+            ctx.strokeStyle = a.pole === b.pole
+              ? `rgba(56, 189, 248, ${alpha.toFixed(3)})`
+              : `rgba(244, 63, 94, ${alpha.toFixed(3)})`;
+            ctx.lineWidth = 1;
+            ctx.beginPath();
+            ctx.moveTo(a.x, a.y);
+            ctx.lineTo(b.x, b.y);
+            ctx.stroke();
+          }
+        }
+      }
+
+      for (const p of this.particles) {
+        ctx.fillStyle = p.pole === 'N' ? THEME.northPole : THEME.southPole;
+        ctx.globalAlpha = 0.55;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.restore();
+    }
+  }
+
   class Renderer {
     constructor(canvas) {
       this.canvas = canvas;
@@ -51,7 +180,6 @@
       ctx.fillStyle = bg;
       ctx.fillRect(0, 0, w, h);
 
-      // Steel plate grid
       const step = 45;
       ctx.strokeStyle = THEME.gridLine;
       ctx.lineWidth = 1;
@@ -66,7 +194,6 @@
       }
       ctx.stroke();
 
-      // Intersection nodes
       ctx.fillStyle = THEME.gridNode;
       for (let x = step * 2; x < w; x += step * 2) {
         for (let y = step * 2; y < h; y += step * 2) {
@@ -121,7 +248,6 @@
       ctx.translate(cx, cy);
       ctx.rotate(angle);
 
-      // Outer brushed steel ring
       ctx.fillStyle = '#1e293b';
       ctx.strokeStyle = '#64748b';
       ctx.lineWidth = 3;
@@ -130,7 +256,6 @@
       ctx.fill();
       ctx.stroke();
 
-      // North & South magnetic arcs
       ctx.lineWidth = 5;
       ctx.strokeStyle = THEME.northPole;
       ctx.beginPath();
@@ -142,7 +267,6 @@
       ctx.arc(0, 0, 24, -Math.PI * 0.42, Math.PI * 0.42);
       ctx.stroke();
 
-      // Center core
       ctx.fillStyle = '#0f172a';
       ctx.beginPath();
       ctx.arc(0, 0, 12, 0, Math.PI * 2);
@@ -162,7 +286,7 @@
       ctx.fillStyle = 'rgba(148, 163, 184, 0.78)';
       ctx.textAlign = 'center';
       ctx.fillText(
-        `MAGNETIC CHAMBER INITIALIZED · LOOP ACTIVE (${state.fps || 60} FPS)`,
+        `LEVEL ${state.stage} CHAMBER · LOOP ACTIVE (${state.fps || 60} FPS)`,
         this.width / 2,
         this.height - 34
       );
@@ -172,4 +296,5 @@
 
   global.MagnetMaze = global.MagnetMaze || {};
   global.MagnetMaze.Renderer = Renderer;
+  global.MagnetMaze.MagneticBackground = MagneticBackground;
 })(window);
