@@ -1,19 +1,33 @@
 (function (global) {
   'use strict';
 
+  const MAGNET_CONFIG = {
+    attractStrength: 580,
+    repelStrength: 660,
+    maxRange: 260,
+    minDistance: 36,
+    forceDecayExponent: 1.35,
+    maxBlockSpeed: 290,
+    energyMax: 100,
+    energyDrainPerSec: 28,
+    energyRegenPerSec: 20,
+    cooldownReenableAt: 22
+  };
+
   class Player {
     constructor(x, y) {
       this.x = x;
       this.y = y;
       this.vx = 0;
       this.vy = 0;
-      this.radius = 19;
-      this.accel = 1350;
+      this.radius = 18;
+      this.accel = 1380;
       this.maxSpeed = 240;
       this.friction = 0.84;
       this.facingAngle = 0;
       this.animPhase = 0;
       this.moving = false;
+      this.magneticMode = 'neutral'; // 'neutral' | 'attract' | 'repel'
     }
 
     reset(x, y) {
@@ -23,6 +37,7 @@
       this.vy = 0;
       this.facingAngle = 0;
       this.moving = false;
+      this.magneticMode = 'neutral';
     }
 
     update(dtSec, input, maze, blocks) {
@@ -45,7 +60,6 @@
         this.moving = false;
       }
 
-      // Smooth damping & max speed cap
       const drag = Math.pow(this.friction, dtSec * 60);
       this.vx *= drag;
       this.vy *= drag;
@@ -60,7 +74,6 @@
         this.vy = 0;
       }
 
-      // Axis-separated movement with tile collision resolution
       const nextX = this.x + this.vx * dtSec;
       if (!maze.collidesCircle(nextX, this.y, this.radius)) {
         this.x = nextX;
@@ -75,17 +88,14 @@
         this.vy = 0;
       }
 
-      // Clamp to maze outer bounds
       const pad = maze.tileSize + this.radius;
       this.x = Math.max(pad, Math.min(maze.width - pad, this.x));
       this.y = Math.max(pad, Math.min(maze.height - pad, this.y));
 
-      // Resolve player vs metal block collisions (allows smooth pushing)
       for (const block of blocks) {
         this.resolveBlockCollision(block, maze);
       }
 
-      // Animation phase advances faster while moving
       this.animPhase += dtSec * (this.moving ? 9.5 : 3.2);
     }
 
@@ -100,53 +110,51 @@
       if (distSq >= this.radius * this.radius) return;
 
       const dist = Math.sqrt(distSq);
-      let nx = 0;
+      let nx = 1;
       let ny = 0;
-      let overlap = this.radius - dist;
-
+      let overlap = this.radius;
       if (dist > 0.0001) {
         nx = dx / dist;
         ny = dy / dist;
-      } else {
-        nx = 1;
-        ny = 0;
-        overlap = this.radius;
+        overlap = this.radius - dist;
       }
 
-      // Push block away if space permits
-      const pushX = -nx * overlap * 0.72;
-      const pushY = -ny * overlap * 0.72;
-      const blockMoved = block.tryMove(pushX, pushY, maze);
-      if (blockMoved) {
-        block.vx -= nx * 42;
-        block.vy -= ny * 42;
+      if (!block.locked) {
+        const pushX = -nx * overlap * 0.72;
+        const pushY = -ny * overlap * 0.72;
+        if (block.tryMove(pushX, pushY, maze)) {
+          block.vx -= nx * 42;
+          block.vy -= ny * 42;
+        }
       }
 
-      // Push player back out of any remaining overlap
-      const pPull = blockMoved ? overlap * 0.35 : overlap;
-      const px = this.x + nx * pPull;
-      const py = this.y + ny * pPull;
+      const pull = block.locked ? overlap : overlap * 0.4;
+      const px = this.x + nx * pull;
+      const py = this.y + ny * pull;
       if (!maze.collidesCircle(px, this.y, this.radius)) this.x = px;
       if (!maze.collidesCircle(this.x, py, this.radius)) this.y = py;
     }
   }
 
   class MetalBlock {
-    constructor({ id, x, y, label, color }) {
+    constructor({ id, x, y, label, color, size = 40 }) {
       this.id = id;
       this.x = x;
       this.y = y;
       this.vx = 0;
       this.vy = 0;
-      this.size = 44;
+      this.size = size;
       this.label = label || `Fe-${id}`;
       this.color = color || '#38bdf8';
-      this.friction = 0.86;
-      this.maxSpeed = 280;
+      this.friction = 0.87;
+      this.maxSpeed = MAGNET_CONFIG.maxBlockSpeed;
       this.onTarget = false;
+      this.locked = false;
+      this.activeForce = 0;
     }
 
     tryMove(dx, dy, maze) {
+      if (this.locked) return false;
       let moved = false;
       const nx = this.x + dx;
       if (Math.abs(dx) > 0.0001 && !maze.collidesRect(nx, this.y, this.size)) {
@@ -161,7 +169,45 @@
       return moved;
     }
 
+    applyMagneticForce(player, mode, dtSec, config = MAGNET_CONFIG) {
+      this.activeForce = 0;
+      if (this.locked || mode === 'neutral') return 0;
+
+      const dx = this.x - player.x;
+      const dy = this.y - player.y;
+      const dist = Math.hypot(dx, dy);
+      if (dist < 1 || dist > config.maxRange) return 0;
+
+      const ux = dx / dist;
+      const uy = dy / dist;
+      const clamped = Math.max(config.minDistance, dist);
+      const norm = Math.max(0, 1 - (clamped - config.minDistance) / (config.maxRange - config.minDistance));
+      const falloff = Math.pow(norm, config.forceDecayExponent);
+      this.activeForce = falloff;
+
+      const baseStrength = mode === 'attract' ? config.attractStrength : config.repelStrength;
+      const dirSign = mode === 'attract' ? -1 : 1;
+      const accel = baseStrength * (0.28 + 0.72 * falloff);
+
+      this.vx += ux * dirSign * accel * dtSec;
+      this.vy += uy * dirSign * accel * dtSec;
+
+      const spd = Math.hypot(this.vx, this.vy);
+      if (spd > config.maxBlockSpeed) {
+        const s = config.maxBlockSpeed / spd;
+        this.vx *= s;
+        this.vy *= s;
+      }
+      return falloff;
+    }
+
     update(dtSec, maze) {
+      if (this.locked) {
+        this.vx = 0;
+        this.vy = 0;
+        return;
+      }
+
       const drag = Math.pow(this.friction, dtSec * 60);
       this.vx *= drag;
       this.vy *= drag;
@@ -190,18 +236,21 @@
         this.vy = 0;
       }
 
-      // Guarantee block stays strictly inside outer maze walls
       const pad = maze.tileSize + this.size / 2;
       this.x = Math.max(pad, Math.min(maze.width - pad, this.x));
       this.y = Math.max(pad, Math.min(maze.height - pad, this.y));
 
-      // Check target zone overlap
+      // Individual target detection matching block.id === target.id
       this.onTarget = false;
-      for (const t of maze.targets) {
-        if (Math.hypot(this.x - t.x, this.y - t.y) < 18) {
-          this.onTarget = true;
-          break;
-        }
+      const matchingTarget = maze.targets.find((t) => t.id === this.id);
+      if (matchingTarget && Math.hypot(this.x - matchingTarget.x, this.y - matchingTarget.y) < 22) {
+        this.onTarget = true;
+        this.locked = true;
+        this.x = matchingTarget.x;
+        this.y = matchingTarget.y;
+        this.vx = 0;
+        this.vy = 0;
+        matchingTarget.occupied = true;
       }
     }
 
@@ -220,19 +269,23 @@
             if (overlapX < overlapY) {
               const sign = dx >= 0 ? 1 : -1;
               const shift = overlapX / 2;
-              a.tryMove(-sign * shift, 0, maze);
-              b.tryMove(sign * shift, 0, maze);
-              const avgVx = (a.vx + b.vx) * 0.5;
-              a.vx = avgVx;
-              b.vx = avgVx;
+              if (!a.locked) a.tryMove(-sign * shift, 0, maze);
+              if (!b.locked) b.tryMove(sign * shift, 0, maze);
+              if (!a.locked && !b.locked) {
+                const avgVx = (a.vx + b.vx) * 0.5;
+                a.vx = avgVx;
+                b.vx = avgVx;
+              }
             } else {
               const sign = dy >= 0 ? 1 : -1;
               const shift = overlapY / 2;
-              a.tryMove(0, -sign * shift, maze);
-              b.tryMove(0, sign * shift, maze);
-              const avgVy = (a.vy + b.vy) * 0.5;
-              a.vy = avgVy;
-              b.vy = avgVy;
+              if (!a.locked) a.tryMove(0, -sign * shift, maze);
+              if (!b.locked) b.tryMove(0, sign * shift, maze);
+              if (!a.locked && !b.locked) {
+                const avgVy = (a.vy + b.vy) * 0.5;
+                a.vy = avgVy;
+                b.vy = avgVy;
+              }
             }
           }
         }
@@ -241,6 +294,7 @@
   }
 
   global.MagnetMaze = global.MagnetMaze || {};
+  global.MagnetMaze.MAGNET_CONFIG = MAGNET_CONFIG;
   global.MagnetMaze.Player = Player;
   global.MagnetMaze.MetalBlock = MetalBlock;
 })(window);

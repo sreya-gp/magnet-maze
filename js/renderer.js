@@ -165,9 +165,15 @@
 
       if (state.maze) {
         this.drawMazeTiles(ctx, state.maze, state.elapsed);
+        this.drawTargetZones(ctx, state.maze, state.elapsed);
+        this.drawDynamicGeometry(ctx, state.maze);
       } else {
         this.drawMetallicFloor(ctx);
         this.drawChamberBorder(ctx);
+      }
+
+      if (state.player && state.blocks) {
+        this.drawMagneticFieldEffects(ctx, state.player, state.blocks, state.shockwaves || [], state.elapsed);
       }
 
       if (state.blocks) {
@@ -182,6 +188,107 @@
         this.drawMagneticFieldPreview(ctx, state);
         this.drawMagneticCore(ctx, state);
       }
+    }
+
+    drawTargetZones(ctx, maze, elapsed) {
+      const pulse = 0.5 + 0.5 * Math.sin(elapsed * 4);
+      for (const t of maze.targets) {
+        const half = t.size / 2;
+        const col = t.occupied ? '#4ade80' : t.color;
+        ctx.save();
+        ctx.fillStyle = t.occupied ? 'rgba(74, 222, 128, 0.24)' : 'rgba(15, 23, 42, 0.65)';
+        ctx.strokeStyle = col;
+        ctx.lineWidth = 2.2;
+        ctx.setLineDash([6, 4]);
+        ctx.strokeRect(t.x - half, t.y - half, t.size, t.size);
+        ctx.fillRect(t.x - half, t.y - half, t.size, t.size);
+        ctx.setLineDash([]);
+
+        ctx.beginPath();
+        ctx.arc(t.x, t.y, 10 + pulse * 3, 0, Math.PI * 2);
+        ctx.stroke();
+
+        ctx.fillStyle = col;
+        ctx.font = '800 9.5px Consolas, monospace';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(t.occupied ? `${t.label} ✓` : t.label, t.x, t.y - half - 9);
+        ctx.restore();
+      }
+    }
+
+    drawDynamicGeometry(ctx, maze) {
+      for (const w of maze.shiftingWalls || []) {
+        ctx.save();
+        ctx.fillStyle = '#1d2b3f';
+        ctx.strokeStyle = w.color || '#38bdf8';
+        ctx.lineWidth = 2.2;
+        ctx.fillRect(w.x - w.w / 2, w.y - w.h / 2, w.w, w.h);
+        ctx.strokeRect(w.x - w.w / 2, w.y - w.h / 2, w.w, w.h);
+        ctx.restore();
+      }
+
+      for (const m of maze.movingObstacles || []) {
+        ctx.save();
+        ctx.fillStyle = '#2d1624';
+        ctx.strokeStyle = m.color || '#f43f5e';
+        ctx.lineWidth = 2.2;
+        ctx.fillRect(m.x - m.w / 2, m.y - m.h / 2, m.w, m.h);
+        ctx.strokeRect(m.x - m.w / 2, m.y - m.h / 2, m.w, m.h);
+        ctx.fillStyle = '#fda4af';
+        ctx.beginPath();
+        ctx.arc(m.x, m.y, 4, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+    }
+
+    drawMagneticFieldEffects(ctx, player, blocks, shockwaves, elapsed) {
+      ctx.save();
+
+      // Expanding repulsion shockwaves
+      for (const sw of shockwaves) {
+        ctx.strokeStyle = `rgba(244, 63, 94, ${Math.max(0, sw.alpha).toFixed(3)})`;
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.arc(sw.x, sw.y, sw.radius, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+
+      if (player.magneticMode !== 'neutral') {
+        const isAttract = player.magneticMode === 'attract';
+        const color = isAttract ? '#38bdf8' : '#f43f5e';
+
+        for (let i = 0; i < 3; i++) {
+          const phase = (elapsed * 1.5 + i / 3) % 1;
+          const r = isAttract ? 24 + (1 - phase) * 58 : 24 + phase * 62;
+          const alpha = (isAttract ? phase : 1 - phase) * 0.4;
+          ctx.strokeStyle = isAttract
+            ? `rgba(56, 189, 248, ${alpha.toFixed(3)})`
+            : `rgba(244, 63, 94, ${alpha.toFixed(3)})`;
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.arc(player.x, player.y, r, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+
+        // Flux lines to affected blocks
+        for (const blk of blocks) {
+          if (blk.locked || blk.activeForce <= 0.01) continue;
+          ctx.strokeStyle = color;
+          ctx.globalAlpha = 0.25 + blk.activeForce * 0.55;
+          ctx.lineWidth = 1.6 + blk.activeForce * 1.6;
+          ctx.setLineDash([7, 6]);
+          ctx.lineDashOffset = isAttract ? elapsed * 65 : -elapsed * 65;
+          ctx.beginPath();
+          ctx.moveTo(player.x, player.y);
+          ctx.lineTo(blk.x, blk.y);
+          ctx.stroke();
+        }
+        ctx.setLineDash([]);
+      }
+
+      ctx.restore();
     }
 
     drawMazeTiles(ctx, maze, elapsed) {

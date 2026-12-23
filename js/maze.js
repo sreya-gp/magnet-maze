@@ -9,64 +9,103 @@
     PATH: 4
   };
 
-  const TILE_SIZE = 60; // 15 cols x 10 rows = 900 x 600 canvas
-
   // Legend:
   // # = WALL, . = FLOOR, = = PATHWAY, O = OBSTACLE, T = TARGET
   const LEVEL_MAPS = {
     1: {
       code: '01',
-      name: 'Magnetic Basics',
-      desc: 'Use WASD or Arrow keys to move around the steel walls and push the alloy block into the target zone.',
-      playerSpawn: { col: 2, row: 7 },
+      name: 'Magnetic Training Chamber',
+      difficulty: 'BEGINNER',
+      tileSize: 60, // 15 x 10 = 900 x 600
+      timeLimitSec: null, // Unlimited time for training
+      desc: 'Simple chamber with 2 alloy blocks and no moving hazards. Use E (Attract) and R (Repel) to place both blocks on their matching target pads.',
+      instruction: 'Move with WASD / Arrows · Hold/Press [E] to Attract · [R] to Repel · [Space] to Stop & Recharge',
+      playerSpawn: { col: 2, row: 5 },
       blocks: [
-        { id: 1, col: 5, row: 4, label: 'Fe-1', color: '#38bdf8' }
+        { id: 1, col: 5, row: 3, label: 'Fe-1', color: '#38bdf8' },
+        { id: 2, col: 5, row: 6, label: 'Fe-2', color: '#f43f5e' }
       ],
+      targets: [
+        { id: 1, col: 12, row: 3, label: 'T1', color: '#38bdf8' },
+        { id: 2, col: 12, row: 6, label: 'T2', color: '#f43f5e' }
+      ],
+      movingObstacles: [],
+      shiftingWalls: [],
       grid: [
         '###############',
-        '#..#..===..#..#',
-        '#..#..===..#..#',
-        '#..O..===.....#',
-        '#.....===..O..#',
-        '#..#..===..#..#',
-        '#..#..===..#..#',
-        '#.....===...T.#',
-        '#..O..===.....#',
+        '#.............#',
+        '#...===.===...#',
+        '#...===.===.T.#',
+        '#.............#',
+        '#.....===.....#',
+        '#...===.===.T.#',
+        '#...===.===...#',
+        '#.............#',
         '###############'
       ]
     },
     2: {
       code: '02',
-      name: 'Twin Polarity',
-      desc: 'Two alloy blocks require careful positioning around central steel obstacles into separate targets.',
-      playerSpawn: { col: 2, row: 5 },
+      name: 'Shifting Magnetic Chamber',
+      difficulty: 'INTERMEDIATE',
+      tileSize: 50, // 18 x 12 = 900 x 600
+      timeLimitSec: null,
+      desc: 'Larger maze with narrow pathways, 3 alloy blocks, moving obstacles, and shifting steel walls. Combine E (Attract) and R (Repel) strategically.',
+      instruction: 'Combine [E] Attract and [R] Repel around shifting steel barriers to place Fe-1, Fe-2, and Fe-3 on T1, T2, and T3!',
+      playerSpawn: { col: 2, row: 6 },
       blocks: [
-        { id: 1, col: 5, row: 2, label: 'Fe-1', color: '#38bdf8' },
-        { id: 2, col: 5, row: 7, label: 'Fe-2', color: '#f43f5e' }
+        { id: 1, col: 4, row: 2, label: 'Fe-1', color: '#38bdf8' },
+        { id: 2, col: 8, row: 6, label: 'Fe-2', color: '#f43f5e' },
+        { id: 3, col: 4, row: 9, label: 'Fe-3', color: '#fbbf24' }
+      ],
+      targets: [
+        { id: 1, col: 15, row: 2, label: 'T1', color: '#38bdf8' },
+        { id: 2, col: 15, row: 6, label: 'T2', color: '#f43f5e' },
+        { id: 3, col: 15, row: 9, label: 'T3', color: '#fbbf24' }
+      ],
+      movingObstacles: [
+        { x: 575, y: 180, w: 28, h: 68, axis: 'y', min: 100, max: 300, speed: 95, color: '#f43f5e' },
+        { x: 575, y: 420, w: 28, h: 68, axis: 'y', min: 310, max: 500, speed: -95, color: '#f43f5e' }
+      ],
+      shiftingWalls: [
+        { x: 350, y: 300, w: 26, h: 96, axis: 'y', min: 165, max: 435, speed: 60, color: '#38bdf8' }
       ],
       grid: [
-        '###############',
-        '#..#..===..#..#',
-        '#..=..===..=.T#',
-        '#..=..#O#..=..#',
-        '#..=..===..=..#',
-        '#..=..===..=..#',
-        '#..=..#O#..=..#',
-        '#..=..===..=.T#',
-        '#..#..===..#..#',
-        '###############'
+        '##################',
+        '#..#...====...#..#',
+        '#..=...====...=.T#',
+        '#..#..O====O..#..#',
+        '#.....======.....#',
+        '#..#..======..#..#',
+        '#..=...====...=.T#',
+        '#..#..======..#..#',
+        '#.....======.....#',
+        '#..=...====...=.T#',
+        '#..#..O====O..#..#',
+        '##################'
       ]
     },
     3: {
       code: '03',
       name: 'Flux Corridors',
+      difficulty: 'ADVANCED',
+      tileSize: 60,
+      timeLimitSec: null,
       desc: 'Navigate narrow metallic corridors and maneuver three alloy blocks into their target pads.',
+      instruction: 'Master narrow corridors using [E] Attract, [R] Repel, and [Space] to recharge energy.',
       playerSpawn: { col: 1, row: 8 },
       blocks: [
         { id: 1, col: 3, row: 2, label: 'Fe-1', color: '#38bdf8' },
         { id: 2, col: 7, row: 4, label: 'Fe-2', color: '#f43f5e' },
         { id: 3, col: 4, row: 7, label: 'Fe-3', color: '#fbbf24' }
       ],
+      targets: [
+        { id: 1, col: 13, row: 2, label: 'T1', color: '#38bdf8' },
+        { id: 2, col: 13, row: 5, label: 'T2', color: '#f43f5e' },
+        { id: 3, col: 13, row: 7, label: 'T3', color: '#fbbf24' }
+      ],
+      movingObstacles: [],
+      shiftingWalls: [],
       grid: [
         '###############',
         '#..O..===..#..#',
@@ -92,14 +131,16 @@
 
   class Maze {
     constructor(levelNum = 1) {
-      this.tileSize = TILE_SIZE;
+      this.tileSize = 60;
       this.levelNum = 1;
       this.cols = 15;
       this.rows = 10;
-      this.width = this.cols * this.tileSize;
-      this.height = this.rows * this.tileSize;
+      this.width = 900;
+      this.height = 600;
       this.tiles = [];
       this.targets = [];
+      this.movingObstacles = [];
+      this.shiftingWalls = [];
       this.meta = LEVEL_MAPS[1];
 
       this.loadLevel(levelNum);
@@ -109,29 +150,61 @@
       const def = LEVEL_MAPS[levelNum] || LEVEL_MAPS[1];
       this.levelNum = LEVEL_MAPS[levelNum] ? levelNum : 1;
       this.meta = def;
+      this.tileSize = def.tileSize || 60;
       this.rows = def.grid.length;
       this.cols = def.grid[0].length;
       this.width = this.cols * this.tileSize;
       this.height = this.rows * this.tileSize;
       this.tiles = [];
-      this.targets = [];
 
       for (let r = 0; r < this.rows; r++) {
         const rowArr = [];
         for (let c = 0; c < this.cols; c++) {
-          const tile = charToTile(def.grid[r][c]);
-          rowArr.push(tile);
-          if (tile === TILE.TARGET) {
-            this.targets.push({
-              col: c,
-              row: r,
-              x: c * this.tileSize + this.tileSize / 2,
-              y: r * this.tileSize + this.tileSize / 2
-            });
-          }
+          rowArr.push(charToTile(def.grid[r][c]));
         }
         this.tiles.push(rowArr);
       }
+
+      this.targets = (def.targets || []).map((t) => ({
+        id: t.id,
+        col: t.col,
+        row: t.row,
+        label: t.label,
+        color: t.color,
+        x: t.col * this.tileSize + this.tileSize / 2,
+        y: t.row * this.tileSize + this.tileSize / 2,
+        size: Math.round(this.tileSize * 0.84),
+        occupied: false
+      }));
+
+      this.movingObstacles = (def.movingObstacles || []).map((m) => ({
+        ...m,
+        dir: m.speed >= 0 ? 1 : -1,
+        absSpeed: Math.abs(m.speed)
+      }));
+
+      this.shiftingWalls = (def.shiftingWalls || []).map((w) => ({
+        ...w,
+        dir: w.speed >= 0 ? 1 : -1,
+        absSpeed: Math.abs(w.speed)
+      }));
+    }
+
+    updateDynamicGeometry(dtSec) {
+      const advance = (item) => {
+        if (item.axis === 'y') {
+          item.y += item.absSpeed * item.dir * dtSec;
+          if (item.y >= item.max) { item.y = item.max; item.dir = -1; }
+          if (item.y <= item.min) { item.y = item.min; item.dir = 1; }
+        } else {
+          item.x += item.absSpeed * item.dir * dtSec;
+          if (item.x >= item.max) { item.x = item.max; item.dir = -1; }
+          if (item.x <= item.min) { item.x = item.min; item.dir = 1; }
+        }
+      };
+
+      for (const m of this.movingObstacles) advance(m);
+      for (const w of this.shiftingWalls) advance(w);
     }
 
     tileToWorld(col, row) {
@@ -164,14 +237,16 @@
       for (let r = r0; r <= r1; r++) {
         for (let c = c0; c <= c1; c++) {
           if (this.isSolid(c, r)) {
-            rects.push({
-              x: c * ts,
-              y: r * ts,
-              w: ts,
-              h: ts
-            });
+            rects.push({ x: c * ts, y: r * ts, w: ts, h: ts });
           }
         }
+      }
+
+      for (const m of this.movingObstacles) {
+        rects.push({ x: m.x - m.w / 2, y: m.y - m.h / 2, w: m.w, h: m.h });
+      }
+      for (const w of this.shiftingWalls) {
+        rects.push({ x: w.x - w.w / 2, y: w.y - w.h / 2, w: w.w, h: w.h });
       }
       return rects;
     }
@@ -208,7 +283,6 @@
 
   global.MagnetMaze = global.MagnetMaze || {};
   global.MagnetMaze.TILE = TILE;
-  global.MagnetMaze.TILE_SIZE = TILE_SIZE;
   global.MagnetMaze.LEVEL_MAPS = LEVEL_MAPS;
   global.MagnetMaze.Maze = Maze;
 })(window);

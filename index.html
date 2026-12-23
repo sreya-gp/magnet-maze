@@ -160,16 +160,16 @@
             <p>Use <kbd>W</kbd><kbd>S</kbd><kbd>D</kbd> or <kbd>Arrow Keys</kbd> to steer your magnetic device through the chamber.</p>
           </div>
           <div class="instruction-tile north-accent">
-            <h3>2. Attraction (<kbd>A</kbd>)</h3>
-            <p>Press <kbd>A</kbd> to generate a North attraction field that pulls nearby metal blocks toward you.</p>
+            <h3>2. Attraction (<kbd>E</kbd>)</h3>
+            <p>Press <kbd>E</kbd> to generate a North attraction field that pulls nearby metal blocks toward you.</p>
           </div>
           <div class="instruction-tile south-accent">
             <h3>3. Repulsion (<kbd>R</kbd>)</h3>
-            <p>Press <kbd>R</kbd> to fire a South repulsion pulse that pushes metal blocks away down corridors.</p>
+            <p>Press <kbd>R</kbd> to fire a South repulsion pulse and shockwave that pushes metal blocks away.</p>
           </div>
           <div class="instruction-tile">
-            <h3>4. Neutral &amp; Objective</h3>
-            <p>Press <kbd>Space</kbd> to cut magnetic force. Guide every metal block into its target zone to unlock the exit.</p>
+            <h3>4. Energy &amp; Objective (<kbd>Space</kbd>)</h3>
+            <p>Active fields drain Magnetic Energy. Press <kbd>Space</kbd> to stop and recharge. Match every block to its target pad!</p>
           </div>
         </div>
 
@@ -204,15 +204,26 @@
           </div>
           <div class="hud-chip">
             <span class="chip-label">POLARITY</span>
-            <span id="hud-polarity" class="chip-value polarity-standby">STANDBY</span>
+            <span id="hud-polarity" class="chip-value polarity-standby">NEUTRAL</span>
+          </div>
+          <div class="hud-chip energy-chip">
+            <span class="chip-label">ENERGY</span>
+            <div class="energy-track">
+              <div id="hud-energy-bar" class="energy-fill"></div>
+            </div>
+            <span id="hud-energy-val" class="chip-value small">100%</span>
           </div>
           <div class="hud-chip">
             <span class="chip-label">TARGETS</span>
-            <span id="hud-targets" class="chip-value">0 / 1</span>
+            <span id="hud-targets" class="chip-value">0 / 2</span>
           </div>
           <div class="hud-chip">
-            <span class="chip-label">ENGINE</span>
-            <span id="hud-engine-status" class="chip-value status-ready">READY</span>
+            <span class="chip-label">TIME</span>
+            <span id="hud-time" class="chip-value">00:00</span>
+          </div>
+          <div class="hud-chip">
+            <span class="chip-label">SCORE</span>
+            <span id="hud-score" class="chip-value">0</span>
           </div>
         </div>
 
@@ -221,6 +232,7 @@
             <span data-sound-icon aria-hidden="true">🔊</span>
             <span data-sound-text>Sound: ON</span>
           </button>
+          <button id="btn-game-restart" class="metal-btn compact" type="button">Restart</button>
           <button id="btn-game-levels" class="metal-btn compact" type="button">Levels</button>
           <button id="btn-game-menu" class="metal-btn compact" type="button">Main Menu</button>
         </div>
@@ -234,6 +246,32 @@
             <span class="rivet rivet-bl" aria-hidden="true"></span>
             <span class="rivet rivet-br" aria-hidden="true"></span>
             <canvas id="game-canvas" width="900" height="600"></canvas>
+            <div id="hud-instruction-bar" class="canvas-instruction-bar">
+              Move: <kbd>WASD</kbd>/<kbd>Arrows</kbd> · Attract: <kbd>E</kbd> · Repel: <kbd>R</kbd> · Recharge: <kbd>Space</kbd>
+            </div>
+
+            <!-- Level Complete Overlay -->
+            <div id="level-complete-overlay" class="level-overlay is-hidden" role="dialog" aria-modal="true" aria-labelledby="complete-title">
+              <div class="overlay-card metallic-panel">
+                <span class="stage-tag">CHAMBER CLEARED</span>
+                <h2 id="complete-title">Level 01 Complete!</h2>
+                <p id="complete-subtitle" class="card-text">All metallic blocks locked in their designated target zones.</p>
+                <div class="overlay-stats">
+                  <div class="stat-pill">
+                    <span class="chip-label">TIME</span>
+                    <span id="complete-time" class="chip-value">00:00</span>
+                  </div>
+                  <div class="stat-pill">
+                    <span class="chip-label">SCORE</span>
+                    <span id="complete-score" class="chip-value status-ready">0</span>
+                  </div>
+                </div>
+                <div class="overlay-btns">
+                  <button id="btn-next-level" class="metal-btn metal-btn-primary compact" type="button">Next Level →</button>
+                  <button id="btn-replay-level" class="metal-btn compact" type="button">Replay</button>
+                </div>
+              </div>
+            </div>
           </div>
         </section>
 
