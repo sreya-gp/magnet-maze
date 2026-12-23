@@ -18,8 +18,8 @@
       difficulty: 'BEGINNER',
       tileSize: 60, // 15 x 10 = 900 x 600
       timeLimitSec: null, // Unlimited time for training
-      desc: 'Simple chamber with 2 alloy blocks and no moving hazards. Use E (Attract) and R (Repel) to place both blocks on their matching target pads.',
-      instruction: 'Move with WASD / Arrows · Hold/Press [E] to Attract · [R] to Repel · [Space] to Stop & Recharge',
+      desc: 'Simple chamber with 2 alloy blocks and no moving hazards. Use A (Attract) and R (Repel) to place both blocks on their matching target pads.',
+      instruction: 'Move with Arrow Keys / W S D · Press [A] to Attract · [R] to Repel · [Space] to Stop & Recharge',
       playerSpawn: { col: 2, row: 5 },
       blocks: [
         { id: 1, col: 5, row: 3, label: 'Fe-1', color: '#38bdf8' },
@@ -51,7 +51,7 @@
       tileSize: 50, // 18 x 12 = 900 x 600
       timeLimitSec: 120,
       desc: 'Larger maze with narrow pathways, 3 alloy blocks, shifting walls, temporary barriers, moving hazards, and a 02:00 countdown.',
-      instruction: 'Avoid red hazard zones & beat the 02:00 timer! Combine [E] Attract and [R] Repel around shifting barriers.',
+      instruction: 'Avoid red hazard zones & beat the 02:00 timer! Combine [A] Attract and [R] Repel around shifting barriers.',
       playerSpawn: { col: 2, row: 6 },
       blocks: [
         { id: 1, col: 4, row: 2, label: 'Fe-1', color: '#38bdf8' },
@@ -103,7 +103,7 @@
       tileSize: 60,
       timeLimitSec: null,
       desc: 'Navigate narrow metallic corridors and maneuver three alloy blocks into their target pads.',
-      instruction: 'Master narrow corridors using [E] Attract, [R] Repel, and [Space] to recharge energy.',
+      instruction: 'Master narrow corridors using [A] Attract, [R] Repel, and [Space] to recharge energy.',
       playerSpawn: { col: 1, row: 8 },
       blocks: [
         { id: 1, col: 3, row: 2, label: 'Fe-1', color: '#38bdf8' },

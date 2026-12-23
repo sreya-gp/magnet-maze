@@ -133,7 +133,7 @@
 
       if (this.isPaused || this.isLost || this.levelCompleted || e.repeat) return;
 
-      if (e.code === 'KeyE') {
+      if (e.code === 'KeyA') {
         this.setMagneticMode('attract');
       } else if (e.code === 'KeyR') {
         this.setMagneticMode('repel');
@@ -213,7 +213,7 @@
       return {
         up: this.keys.has('KeyW') || this.keys.has('ArrowUp'),
         down: this.keys.has('KeyS') || this.keys.has('ArrowDown'),
-        left: this.keys.has('KeyA') || this.keys.has('ArrowLeft'),
+        left: this.keys.has('ArrowLeft'),
         right: this.keys.has('KeyD') || this.keys.has('ArrowRight')
       };
     }
@@ -288,7 +288,7 @@
         this.elHudPolarity.textContent = 'COOLDOWN';
         this.elHudPolarity.classList.add('polarity-cooldown');
       } else if (this.player.magneticMode === 'attract') {
-        this.elHudPolarity.textContent = 'ATTRACT (E)';
+        this.elHudPolarity.textContent = 'ATTRACT (A)';
         this.elHudPolarity.classList.add('polarity-attract');
       } else if (this.player.magneticMode === 'repel') {
         this.elHudPolarity.textContent = 'REPEL (R)';
