@@ -615,7 +615,19 @@ kbd {
 .overlay-btns {
   display: flex;
   justify-content: center;
+  flex-wrap: wrap;
   gap: 10px;
+}
+
+.complete-stars {
+  font-size: 1.55rem;
+  letter-spacing: 0.16em;
+  margin: 4px 0 6px;
+  color: #334155;
+}
+.complete-stars .lit {
+  color: #fbbf24;
+  text-shadow: 0 0 12px rgba(251, 191, 36, 0.5);
 }
 
 .hud-actions {

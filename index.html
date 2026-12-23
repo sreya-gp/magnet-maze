@@ -232,6 +232,7 @@
             <span data-sound-icon aria-hidden="true">🔊</span>
             <span data-sound-text>Sound: ON</span>
           </button>
+          <button id="btn-game-pause" class="metal-btn compact" type="button">Pause</button>
           <button id="btn-game-restart" class="metal-btn compact" type="button">Restart</button>
           <button id="btn-game-levels" class="metal-btn compact" type="button">Levels</button>
           <button id="btn-game-menu" class="metal-btn compact" type="button">Main Menu</button>
@@ -255,6 +256,7 @@
               <div class="overlay-card metallic-panel">
                 <span class="stage-tag">CHAMBER CLEARED</span>
                 <h2 id="complete-title">Level 01 Complete!</h2>
+                <div id="complete-stars" class="complete-stars" aria-label="Star rating">★★★</div>
                 <p id="complete-subtitle" class="card-text">All metallic blocks locked in their designated target zones.</p>
                 <div class="overlay-stats">
                   <div class="stat-pill">
@@ -269,6 +271,34 @@
                 <div class="overlay-btns">
                   <button id="btn-next-level" class="metal-btn metal-btn-primary compact" type="button">Next Level →</button>
                   <button id="btn-replay-level" class="metal-btn compact" type="button">Replay</button>
+                  <button id="btn-complete-menu" class="metal-btn compact" type="button">Menu</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Pause Overlay -->
+            <div id="pause-overlay" class="level-overlay is-hidden" role="dialog" aria-modal="true" aria-labelledby="pause-title">
+              <div class="overlay-card metallic-panel">
+                <span class="stage-tag">SYSTEM PAUSED</span>
+                <h2 id="pause-title">Game Paused</h2>
+                <p class="card-text">Simulation halted. Press <kbd>ESC</kbd> or Resume to continue.</p>
+                <div class="overlay-btns" style="margin-top:16px">
+                  <button id="btn-resume-game" class="metal-btn metal-btn-primary compact" type="button">Resume</button>
+                  <button id="btn-pause-restart" class="metal-btn compact" type="button">Restart</button>
+                  <button id="btn-pause-menu" class="metal-btn compact" type="button">Menu</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Game Over / Time Expired Overlay -->
+            <div id="lose-overlay" class="level-overlay is-hidden" role="dialog" aria-modal="true" aria-labelledby="lose-title">
+              <div class="overlay-card metallic-panel">
+                <span id="lose-tag" class="stage-tag" style="color:#fb7185">MISSION FAILED</span>
+                <h2 id="lose-title">Game Over</h2>
+                <p id="lose-subtitle" class="card-text">Time expired before all blocks were placed.</p>
+                <div class="overlay-btns" style="margin-top:16px">
+                  <button id="btn-lose-retry" class="metal-btn metal-btn-primary compact" type="button">Try Again ↻</button>
+                  <button id="btn-lose-menu" class="metal-btn compact" type="button">Menu</button>
                 </div>
               </div>
             </div>

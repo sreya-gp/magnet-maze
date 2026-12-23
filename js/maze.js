@@ -49,9 +49,9 @@
       name: 'Shifting Magnetic Chamber',
       difficulty: 'INTERMEDIATE',
       tileSize: 50, // 18 x 12 = 900 x 600
-      timeLimitSec: null,
-      desc: 'Larger maze with narrow pathways, 3 alloy blocks, moving obstacles, and shifting steel walls. Combine E (Attract) and R (Repel) strategically.',
-      instruction: 'Combine [E] Attract and [R] Repel around shifting steel barriers to place Fe-1, Fe-2, and Fe-3 on T1, T2, and T3!',
+      timeLimitSec: 120,
+      desc: 'Larger maze with narrow pathways, 3 alloy blocks, shifting walls, temporary barriers, moving hazards, and a 02:00 countdown.',
+      instruction: 'Avoid red hazard zones & beat the 02:00 timer! Combine [E] Attract and [R] Repel around shifting barriers.',
       playerSpawn: { col: 2, row: 6 },
       blocks: [
         { id: 1, col: 4, row: 2, label: 'Fe-1', color: '#38bdf8' },
@@ -64,11 +64,22 @@
         { id: 3, col: 15, row: 9, label: 'T3', color: '#fbbf24' }
       ],
       movingObstacles: [
-        { x: 575, y: 180, w: 28, h: 68, axis: 'y', min: 100, max: 300, speed: 95, color: '#f43f5e' },
-        { x: 575, y: 420, w: 28, h: 68, axis: 'y', min: 310, max: 500, speed: -95, color: '#f43f5e' }
+        { x: 575, y: 180, w: 28, h: 68, axis: 'y', min: 100, max: 295, speed: 95, color: '#f43f5e' },
+        { x: 575, y: 420, w: 28, h: 68, axis: 'y', min: 315, max: 500, speed: -95, color: '#f43f5e' }
       ],
       shiftingWalls: [
         { x: 350, y: 300, w: 26, h: 96, axis: 'y', min: 165, max: 435, speed: 60, color: '#38bdf8' }
+      ],
+      temporaryBarriers: [
+        { x: 465, y: 165, w: 22, h: 110, periodSec: 6.0, activeRatio: 0.5, phaseSec: 0, label: 'TEMP BARRIER' },
+        { x: 465, y: 435, w: 22, h: 110, periodSec: 6.0, activeRatio: 0.5, phaseSec: 3.0, label: 'TEMP BARRIER' }
+      ],
+      shiftingPlatforms: [
+        { x: 250, y: 300, w: 72, h: 24, axis: 'x', min: 180, max: 310, speed: 48, color: '#38bdf8' }
+      ],
+      hazardZones: [
+        { x: 645, y: 140, w: 68, h: 52, label: 'HAZARD' },
+        { x: 645, y: 460, w: 68, h: 52, label: 'HAZARD' }
       ],
       grid: [
         '##################',
@@ -141,6 +152,10 @@
       this.targets = [];
       this.movingObstacles = [];
       this.shiftingWalls = [];
+      this.temporaryBarriers = [];
+      this.shiftingPlatforms = [];
+      this.hazardZones = [];
+      this.dynamicTime = 0;
       this.meta = LEVEL_MAPS[1];
 
       this.loadLevel(levelNum);
@@ -188,9 +203,25 @@
         dir: w.speed >= 0 ? 1 : -1,
         absSpeed: Math.abs(w.speed)
       }));
+
+      this.temporaryBarriers = (def.temporaryBarriers || []).map((b) => ({
+        ...b,
+        active: true
+      }));
+
+      this.shiftingPlatforms = (def.shiftingPlatforms || []).map((p) => ({
+        ...p,
+        dir: p.speed >= 0 ? 1 : -1,
+        absSpeed: Math.abs(p.speed)
+      }));
+
+      this.hazardZones = (def.hazardZones || []).map((z) => ({ ...z }));
+      this.dynamicTime = 0;
     }
 
     updateDynamicGeometry(dtSec) {
+      this.dynamicTime += dtSec;
+
       const advance = (item) => {
         if (item.axis === 'y') {
           item.y += item.absSpeed * item.dir * dtSec;
@@ -205,6 +236,27 @@
 
       for (const m of this.movingObstacles) advance(m);
       for (const w of this.shiftingWalls) advance(w);
+      for (const p of this.shiftingPlatforms) advance(p);
+
+      for (const b of this.temporaryBarriers) {
+        const phase = ((this.dynamicTime + (b.phaseSec || 0)) % b.periodSec) / b.periodSec;
+        b.active = phase < (b.activeRatio ?? 0.5);
+      }
+    }
+
+    hitsHazard(cx, cy, radius) {
+      for (const z of this.hazardZones) {
+        const left = z.x - z.w / 2;
+        const top = z.y - z.h / 2;
+        const closestX = Math.max(left, Math.min(cx, left + z.w));
+        const closestY = Math.max(top, Math.min(cy, top + z.h));
+        const dx = cx - closestX;
+        const dy = cy - closestY;
+        if (dx * dx + dy * dy < (radius * 0.72) ** 2) {
+          return true;
+        }
+      }
+      return false;
     }
 
     tileToWorld(col, row) {
@@ -247,6 +299,11 @@
       }
       for (const w of this.shiftingWalls) {
         rects.push({ x: w.x - w.w / 2, y: w.y - w.h / 2, w: w.w, h: w.h });
+      }
+      for (const b of this.temporaryBarriers) {
+        if (b.active) {
+          rects.push({ x: b.x - b.w / 2, y: b.y - b.h / 2, w: b.w, h: b.h });
+        }
       }
       return rects;
     }

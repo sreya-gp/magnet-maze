@@ -173,7 +173,14 @@
       }
 
       if (state.player && state.blocks) {
-        this.drawMagneticFieldEffects(ctx, state.player, state.blocks, state.shockwaves || [], state.elapsed);
+        this.drawMagneticFieldEffects(
+          ctx,
+          state.player,
+          state.blocks,
+          state.shockwaves || [],
+          state.particles || [],
+          state.elapsed
+        );
       }
 
       if (state.blocks) {
@@ -218,6 +225,38 @@
     }
 
     drawDynamicGeometry(ctx, maze) {
+      // Dangerous hazard zones
+      for (const z of maze.hazardZones || []) {
+        const x = z.x - z.w / 2;
+        const y = z.y - z.h / 2;
+        ctx.save();
+        ctx.fillStyle = 'rgba(244, 63, 94, 0.16)';
+        ctx.strokeStyle = '#f43f5e';
+        ctx.lineWidth = 2;
+        ctx.setLineDash([5, 4]);
+        ctx.fillRect(x, y, z.w, z.h);
+        ctx.strokeRect(x, y, z.w, z.h);
+        ctx.setLineDash([]);
+        ctx.fillStyle = '#fda4af';
+        ctx.font = '800 9px Consolas, monospace';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(z.label || 'HAZARD', z.x, z.y);
+        ctx.restore();
+      }
+
+      // Shifting platforms
+      for (const p of maze.shiftingPlatforms || []) {
+        ctx.save();
+        ctx.fillStyle = 'rgba(56, 189, 248, 0.14)';
+        ctx.strokeStyle = '#38bdf8';
+        ctx.lineWidth = 1.6;
+        ctx.fillRect(p.x - p.w / 2, p.y - p.h / 2, p.w, p.h);
+        ctx.strokeRect(p.x - p.w / 2, p.y - p.h / 2, p.w, p.h);
+        ctx.restore();
+      }
+
+      // Shifting walls
       for (const w of maze.shiftingWalls || []) {
         ctx.save();
         ctx.fillStyle = '#1d2b3f';
@@ -228,6 +267,28 @@
         ctx.restore();
       }
 
+      // Temporary barriers (active vs open cycle)
+      for (const b of maze.temporaryBarriers || []) {
+        const x = b.x - b.w / 2;
+        const y = b.y - b.h / 2;
+        ctx.save();
+        if (b.active) {
+          ctx.fillStyle = 'rgba(168, 85, 247, 0.28)';
+          ctx.strokeStyle = '#c084fc';
+          ctx.lineWidth = 2.4;
+          ctx.fillRect(x, y, b.w, b.h);
+          ctx.strokeRect(x, y, b.w, b.h);
+        } else {
+          ctx.strokeStyle = 'rgba(148, 163, 184, 0.28)';
+          ctx.lineWidth = 1.2;
+          ctx.setLineDash([4, 6]);
+          ctx.strokeRect(x, y, b.w, b.h);
+          ctx.setLineDash([]);
+        }
+        ctx.restore();
+      }
+
+      // Moving obstacles
       for (const m of maze.movingObstacles || []) {
         ctx.save();
         ctx.fillStyle = '#2d1624';
@@ -243,8 +304,19 @@
       }
     }
 
-    drawMagneticFieldEffects(ctx, player, blocks, shockwaves, elapsed) {
+    drawMagneticFieldEffects(ctx, player, blocks, shockwaves, particles, elapsed) {
       ctx.save();
+
+      // Magnetic particles
+      for (const pt of particles) {
+        const alpha = Math.max(0, pt.life / pt.maxLife);
+        ctx.globalAlpha = alpha;
+        ctx.fillStyle = pt.color;
+        ctx.beginPath();
+        ctx.arc(pt.x, pt.y, pt.size, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.globalAlpha = 1;
 
       // Expanding repulsion shockwaves
       for (const sw of shockwaves) {

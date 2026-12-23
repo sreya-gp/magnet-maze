@@ -10,12 +10,13 @@
 
     const { Game, SoundManager, MenuController } = global.MagnetMaze;
     const sound = new SoundManager();
-    const game = new Game(canvas, bgCanvas);
+    const game = new Game(canvas, bgCanvas, sound);
     const menu = new MenuController({
       sound,
       onStartLevel: (levelNum, meta) => game.setLevel(levelNum, meta)
     });
 
+    game.setMenu(menu);
     game.init();
 
     global.MagnetMaze.sound = sound;
