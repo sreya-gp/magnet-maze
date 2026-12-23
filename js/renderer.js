@@ -163,11 +163,178 @@
       const ctx = this.ctx;
       ctx.clearRect(0, 0, this.width, this.height);
 
-      this.drawMetallicFloor(ctx);
-      this.drawChamberBorder(ctx);
-      this.drawMagneticFieldPreview(ctx, state);
-      this.drawMagneticCore(ctx, state);
-      this.drawStatusOverlay(ctx, state);
+      if (state.maze) {
+        this.drawMazeTiles(ctx, state.maze, state.elapsed);
+      } else {
+        this.drawMetallicFloor(ctx);
+        this.drawChamberBorder(ctx);
+      }
+
+      if (state.blocks) {
+        for (const block of state.blocks) {
+          this.drawMetalBlock(ctx, block);
+        }
+      }
+
+      if (state.player) {
+        this.drawPlayer(ctx, state.player, state.elapsed);
+      } else {
+        this.drawMagneticFieldPreview(ctx, state);
+        this.drawMagneticCore(ctx, state);
+      }
+    }
+
+    drawMazeTiles(ctx, maze, elapsed) {
+      const { TILE } = global.MagnetMaze;
+      const ts = maze.tileSize;
+      const pulse = 0.5 + 0.5 * Math.sin(elapsed * 4);
+
+      for (let r = 0; r < maze.rows; r++) {
+        for (let c = 0; c < maze.cols; c++) {
+          const tile = maze.tiles[r][c];
+          const x = c * ts;
+          const y = r * ts;
+
+          // Base floor tile
+          ctx.fillStyle = (r + c) % 2 === 0 ? '#0d131d' : '#101724';
+          ctx.fillRect(x, y, ts, ts);
+          ctx.strokeStyle = 'rgba(148, 163, 184, 0.06)';
+          ctx.lineWidth = 1;
+          ctx.strokeRect(x + 0.5, y + 0.5, ts - 1, ts - 1);
+
+          if (tile === TILE.PATH) {
+            ctx.fillStyle = 'rgba(56, 189, 248, 0.08)';
+            ctx.fillRect(x + 4, y + 4, ts - 8, ts - 8);
+            ctx.strokeStyle = 'rgba(56, 189, 248, 0.22)';
+            ctx.strokeRect(x + 4.5, y + 4.5, ts - 9, ts - 9);
+          } else if (tile === TILE.WALL) {
+            ctx.fillStyle = '#1e2736';
+            ctx.fillRect(x, y, ts, ts);
+            ctx.strokeStyle = '#3c4a60';
+            ctx.lineWidth = 2;
+            ctx.strokeRect(x + 1, y + 1, ts - 2, ts - 2);
+            ctx.fillStyle = '#283447';
+            ctx.fillRect(x + 6, y + 6, ts - 12, ts - 12);
+          } else if (tile === TILE.OBSTACLE) {
+            ctx.fillStyle = '#241a29';
+            ctx.fillRect(x + 2, y + 2, ts - 4, ts - 4);
+            ctx.strokeStyle = '#f43f5e';
+            ctx.lineWidth = 2;
+            ctx.strokeRect(x + 3, y + 3, ts - 6, ts - 6);
+            ctx.beginPath();
+            ctx.moveTo(x + 10, y + 10);
+            ctx.lineTo(x + ts - 10, y + ts - 10);
+            ctx.moveTo(x + ts - 10, y + 10);
+            ctx.lineTo(x + 10, y + ts - 10);
+            ctx.strokeStyle = 'rgba(244, 63, 94, 0.65)';
+            ctx.stroke();
+          } else if (tile === TILE.TARGET) {
+            const cx = x + ts / 2;
+            const cy = y + ts / 2;
+            ctx.fillStyle = `rgba(34, 197, 94, ${(0.1 + pulse * 0.1).toFixed(3)})`;
+            ctx.fillRect(x + 4, y + 4, ts - 8, ts - 8);
+            ctx.strokeStyle = '#4ade80';
+            ctx.lineWidth = 2;
+            ctx.setLineDash([6, 4]);
+            ctx.strokeRect(x + 5, y + 5, ts - 10, ts - 10);
+            ctx.setLineDash([]);
+            ctx.beginPath();
+            ctx.arc(cx, cy, 8 + pulse * 2, 0, Math.PI * 2);
+            ctx.stroke();
+          }
+        }
+      }
+    }
+
+    drawMetalBlock(ctx, block) {
+      const half = block.size / 2;
+      const borderCol = block.onTarget ? '#4ade80' : block.color;
+
+      ctx.save();
+      ctx.translate(block.x, block.y);
+      ctx.shadowColor = borderCol;
+      ctx.shadowBlur = block.onTarget ? 16 : 8;
+
+      const grad = ctx.createLinearGradient(-half, -half, half, half);
+      grad.addColorStop(0, '#475569');
+      grad.addColorStop(0.5, '#1e293b');
+      grad.addColorStop(1, '#334155');
+      ctx.fillStyle = grad;
+      ctx.strokeStyle = borderCol;
+      ctx.lineWidth = 2.4;
+      ctx.fillRect(-half, -half, block.size, block.size);
+      ctx.strokeRect(-half, -half, block.size, block.size);
+
+      // Corner rivets
+      ctx.shadowBlur = 0;
+      ctx.fillStyle = '#cbd5e1';
+      const off = half - 7;
+      [[-off, -off], [off, -off], [-off, off], [off, off]].forEach(([rx, ry]) => {
+        ctx.beginPath();
+        ctx.arc(rx, ry, 2, 0, Math.PI * 2);
+        ctx.fill();
+      });
+
+      // Center core label
+      ctx.fillStyle = borderCol;
+      ctx.beginPath();
+      ctx.arc(0, 0, 10, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#090d16';
+      ctx.font = '800 8.5px Consolas, monospace';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(block.label, 0, 0.5);
+      ctx.restore();
+    }
+
+    drawPlayer(ctx, player) {
+      const pulse = Math.sin(player.animPhase) * (player.moving ? 2.4 : 1.1);
+      const r = player.radius;
+
+      ctx.save();
+      ctx.translate(player.x, player.y);
+
+      // Subtle animated aura ring
+      ctx.strokeStyle = player.moving ? 'rgba(56, 189, 248, 0.55)' : 'rgba(56, 189, 248, 0.25)';
+      ctx.lineWidth = 1.8;
+      ctx.beginPath();
+      ctx.arc(0, 0, r + 4 + pulse, 0, Math.PI * 2);
+      ctx.stroke();
+
+      // Rotate chassis to face movement direction
+      ctx.rotate(player.facingAngle);
+
+      ctx.fillStyle = '#131b29';
+      ctx.strokeStyle = '#94a3b8';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(0, 0, r, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      // North / South dipole arcs
+      ctx.lineWidth = 4;
+      ctx.strokeStyle = THEME.northPole;
+      ctx.beginPath();
+      ctx.arc(0, 0, r - 4, -Math.PI * 0.48, Math.PI * 0.48);
+      ctx.stroke();
+
+      ctx.strokeStyle = THEME.southPole;
+      ctx.beginPath();
+      ctx.arc(0, 0, r - 4, Math.PI * 0.52, Math.PI * 1.48);
+      ctx.stroke();
+
+      // Forward pointer triangle
+      ctx.fillStyle = '#e2e8f0';
+      ctx.beginPath();
+      ctx.moveTo(r - 1, 0);
+      ctx.lineTo(r - 8, -4.5);
+      ctx.lineTo(r - 8, 4.5);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.restore();
     }
 
     drawMetallicFloor(ctx) {
